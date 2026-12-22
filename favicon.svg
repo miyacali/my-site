@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ed3027"/><text x="8" y="44" font-family="Arial,sans-serif" font-size="36" font-weight="700" fill="#171714">SZ</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>S</title>
+  <rect width="64" height="64" rx="12" fill="#ed3027"/>
+  <path transform="translate(7 7) scale(.78125)" fill="#20201c" d="
+    M 62.5 24
+    C 59 10 47.5 1 32 1
+    C 14.2 1 1.5 13 1.5 24.8
+    C 1.5 31.4 6 33.6 16.5 33.6
+    H 46.5
+    C 55 33.6 59 34.7 59 38.5
+    C 59 44.3 47 48 32 48
+    C 19 48 9 45.5 4 39.7
+    Q 0.6 36 1.5 40
+    C 5 54 16.5 63 32 63
+    C 49.8 63 62.5 51 62.5 39.2
+    C 62.5 32.6 58 30.4 47.5 30.4
+    H 17.5
+    C 9 30.4 5 29.3 5 25.5
+    C 5 19.7 17 16 32 16
+    C 45 16 55 18.5 60 24.3
+    Q 63.4 28 62.5 24 Z"/>
+</svg>
