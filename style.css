@@ -28,3 +28,81 @@
 @media(hover:hover) and (pointer:fine){.ux-project-card:hover{transform:translateY(-8px) scale(1.015);background-color:rgba(145,151,146,.22);border-color:rgba(90,98,92,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 44px rgba(32,32,28,.14)}}
 @media(max-width:700px){.ux-project-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){.ux-project-card:hover,.ux-project-card:focus-visible{transform:none}}
+
+/* Portfolio typography */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("assets/fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  src: url("assets/fonts/dm-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+}
+body { font-family: var(--mono); }
+.wordmark, h1, h2, .section-end a, .hero-links a, .section-tabs a,
+.site-footer > a:first-child, .intro-bottom p:not(.eyebrow) {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.wordmark { font-size: 30px; line-height: 1; gap: 16px; }
+.mark { font-family: Arial, sans-serif; font-size: 26px; }
+.hero h1, .page-intro h1, .lantern-heading h1 {
+  font-weight: 400;
+  letter-spacing: -.01em;
+  line-height: .94;
+  margin-left: -.03em;
+}
+.hero h1 { line-height: .86; }
+.section-heading h2, .series-head h2, .ux-card-copy h2, .viewer-info h2,
+.lantern-copy h2 { letter-spacing: 0; line-height: 1.05; }
+.site-header nav, .eyebrow, .series-nav, .viewer-top, .viewer-navigation,
+.site-footer, .ux-navigation, .ux-card-link, .launch {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 400;
+}
+.hero-links a { font-size: clamp(23px, 2vw, 30px); line-height: 1.1; }
+.hero-links a span:first-child { font: 11px var(--mono); }
+.intro-bottom p:not(.eyebrow), .site-footer > a:first-child {
+  text-transform: none;
+  font-size: 21px;
+  line-height: 1;
+}
+.site-footer { align-items: center; }
+.ux-tabs a, .ux-back, .ux-card-link, .launch, .sketchbook-action .launch,
+.book-cover figcaption a { font-size: 13px; }
+.ux-summary, .ux-card-copy > p:not(.eyebrow), .sketchbook-description,
+.lantern-copy p:not(.eyebrow, .viewing-note), .description {
+  font: 400 clamp(21px, 1.7vw, 25px)/1.3 var(--serif);
+}
+.sketchbook-credit, .sketchbook-action > p, .sketchbook-preview figcaption {
+  font: 12px/1.55 var(--mono);
+}
+.work-caption { overflow-wrap: anywhere; }
+.close, .viewer-navigation button { text-transform: inherit; letter-spacing: inherit; }
+.close { line-height: 1; padding-block: 7px; }
+@media (max-width: 700px) {
+  .wordmark { font-size: 27px; }
+  .site-header nav { font-size: clamp(10px, 2.8vw, 12px); gap: 6px; }
+  .site-header nav a { white-space: nowrap; }
+  .page-intro h1 { font-size: 15vw; }
+  .sketchbook-intro h1 { font-size: 12vw; }
+  .ux-tabs { gap: 16px; justify-content: space-between; }
+  .ux-tabs a { font-size: 12px; }
+  .section-heading h2 { font-size: min(10.4vw, 42px); }
+  .section-tabs { gap: 12px 16px; }
+  .section-heading { gap: 12px; }
+}
+@media (max-width: 380px) {
+  .site-header sup { font-size: 8px; margin-left: 1px; }
+  .section-end a { white-space: nowrap; }
+}
