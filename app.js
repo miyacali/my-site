@@ -90,13 +90,6 @@ function updateHeader(){
  const edge=header.offsetHeight+1;
  const useIndex=Boolean(rect && rect.top<=edge);
  const onAbout=useIndex && rect.bottom>edge;
- // About ends exactly where the artwork begins. Ease the painting into place
- // at a slower scroll speed, then stop moving it when the section reaches the top.
- const artwork=main.querySelector('#art-index');
- if(artwork && rect){
-  const offset=reducedMotion.matches?0:Math.min(160,Math.max(0,rect.bottom)*.2);
-  artwork.style.setProperty('--entry-offset',(-offset).toFixed(2)+'px');
- }
  if(floatingIndex.hidden===useIndex){
   if(!useIndex)setIndexOpen(false);
   floatingIndex.hidden=!useIndex;
@@ -169,10 +162,22 @@ function artworkFeature(){
 }
 
 let featuredPosition=0;
+let paintingObserver;
 function setupArtwork(){
+ paintingObserver?.disconnect();
  const section=main.querySelector('#art-index');
  if(!section)return;
  const stage=section.querySelector('.painting-stage');
+ // Reset only after the whole painting has moved below the viewport.
+ if('IntersectionObserver' in window){
+  paintingObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    const below=!entry.isIntersecting && entry.boundingClientRect.top>=window.innerHeight;
+    entry.target.classList.toggle('awaiting-entry',below);
+   }
+  });
+  paintingObserver.observe(stage);
+ }
  const paintings=[...stage.querySelectorAll('img')];
  const steps=[...section.querySelectorAll('.art-steps button')];
  const name=section.querySelector('.painting-name');

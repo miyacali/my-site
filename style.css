@@ -234,7 +234,6 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 
 /* A single work above its caption and the collection introduction. */
 #art-index {
-  overflow: clip;
   --wall: #1e1e1e; /* sRGB 30, 30, 30 from the reference */
   scroll-margin-top: calc(-1 * var(--header-height, 80px));
   padding: clamp(28px, 4.6svh, 76px) 14vw clamp(60px, 8svh, 110px) var(--pad);
@@ -244,7 +243,21 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 }
 .art-presentation { max-width: 1680px; margin-inline: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .art-presentation { translate: 0 var(--entry-offset, 0px); }
+  /* Slide a wall-colored cover away without moving or resizing the painting. */
+  .painting-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: var(--wall);
+    transform: translateX(100%);
+    transition: transform .9s cubic-bezier(.4, 0, .15, 1);
+  }
+  .painting-stage.awaiting-entry::after {
+    transform: none;
+    transition: none;
+  }
 }
 .art-feature { margin: 0; }
 .painting-stage {
