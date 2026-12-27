@@ -338,7 +338,7 @@ body:has(.art-gallery) .site-footer {
 }
 .art-gallery {
   --gap: clamp(30px, 3.5vw, 100px);
-  --row-height: clamp(24vw, 37svh, 70vw);
+  --row-height: clamp(19.2vw, 29.6svh, 56vw);
   background: #fff;
   color: #000;
   padding-bottom: var(--gap);
@@ -379,7 +379,7 @@ body:has(.art-gallery) .site-footer {
   display: flex;
   flex-direction: column;
   row-gap: clamp(152px, 17vw, 480px);
-  padding-block: clamp(84px, 9vw, 240px) var(--gap);
+  padding-block: clamp(146px, 15vw, 396px) var(--gap);
 }
 .art-row {
   touch-action: pan-y pinch-zoom;
@@ -409,8 +409,8 @@ body:has(.art-gallery) .site-footer {
   }
 }
 @media (max-width: 700px) {
-  .art-row .work-card { max-width: 88vw; display: flex; align-items: center; }
-  .art-row img { max-width: 88vw; object-fit: contain; }
+  .art-row .work-card { max-width: 70.4vw; display: flex; align-items: center; }
+  .art-row img { max-width: 70.4vw; object-fit: contain; }
   .gallery-heading { flex-direction: column; align-items: flex-start; padding-block: 24px 0; gap: 0; }
   .gallery-actions { width: 100%; justify-content: space-between; gap: 8px; }
   .gallery-actions > * { font-size: .75rem; }
