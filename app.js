@@ -5,7 +5,70 @@ let data,activeSection='',activePage='',activeItems=[],activeIndex=0,lastFocus=n
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>String(n).padStart(2,'0');
 function card(item,index,photo=false){return `<button class="work-card" data-item="${esc(item.id)}" aria-label="Enlarge ${esc(item.title)}${photo?' photograph '+num(index+1):''}"><div class="work-image"><img src="${item.thumb}" alt="${esc(item.alt||item.title)}" loading="lazy" width="${item.width}" height="${item.height}">${item.type==='video'?'<span class="play-tag">PLAY FILM ↗</span>':''}</div><div class="work-caption"><span>${photo?num(index+1)+' / '+'Photography':esc(item.title)}</span><small>${photo?'↗':esc(item.year)}</small></div></button>`}
-function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section><section id="art-index"><div class="section-heading"><h2>Artwork index</h2><p class="eyebrow">${data.artworks.length} selected works<br>Click a work to explore</p></div><div class="index-layout"><nav class="index-sidebar section-tabs" aria-label="Explore portfolio"><a href="#artwork/index" aria-current="page">Artwork</a><a href="#photography">Photography</a><a href="#ux">UX Projects</a></nav><div class="art-grid">${data.artworks.map((a,i)=>card(a,i)).join('')}</div></div></section><div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#photography">Photography</a></div>`}
+function aboutSection(){
+ return `<section class="about" id="about" aria-labelledby="about-title">
+  <div class="about-layout">
+   <div class="about-greeting">
+    <p class="eyebrow">About me</p>
+    <h2 id="about-title">Hi, I’m Sissi<span>.</span></h2>
+   </div>
+   <img class="about-portrait" src="assets/sissi-zhang.webp"
+     srcset="assets/sissi-zhang-small.webp 624w, assets/sissi-zhang.webp 1248w"
+     sizes="(max-width: 700px) 90vw, (max-width: 1600px) 38vw, 608px"
+     alt="Black-and-white portrait of Sissi Zhang resting her face in her hands"
+     width="1248" height="1728" decoding="async">
+   <div class="about-bio">
+    <p>I’m a sophomore at Rice University, double majoring in Business and Visual Arts. I’m concentrating in Marketing and minoring in Entrepreneurship.</p>
+    <p>What makes a brand recognizable before you see its name? What makes you linger on a website? I love exploring these questions through visual identity, user experience, and marketing strategy.</p>
+   </div>
+  </div>
+ </section>`;
+}
+
+const header=document.querySelector('.site-header');
+function highlightSection(section){
+ header.querySelectorAll('[data-nav]').forEach(link=>{
+  if(link.dataset.nav===section)link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ });
+}
+
+let revealObserver;
+function watchAbout(){
+ revealObserver?.disconnect();
+ const about=document.querySelector('#about');
+ if(!about || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ revealObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   entry.target.classList.add('is-visible');
+   revealObserver.unobserve(entry.target);
+  }
+ },{rootMargin:'0px 0px -6% 0px'});
+ about.classList.add('will-reveal');
+ about.querySelectorAll('.about-layout > *').forEach(el=>revealObserver.observe(el));
+}
+
+function updateHeader(){
+ const about=document.querySelector('#about');
+ const rect=about?.getBoundingClientRect();
+ const edge=header.offsetHeight+1;
+ const overAbout=rect && rect.top<=edge && rect.bottom>edge;
+ header.classList.toggle('on-black',Boolean(overAbout));
+ const midpoint=(innerHeight+edge)/2;
+ const section=rect && rect.top<=midpoint && rect.bottom>midpoint?'about':activeSection;
+ if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
+}
+function measureHeader(){
+ document.documentElement.style.setProperty('--header-height',header.offsetHeight+'px');
+ updateHeader();
+}
+measureHeader();
+if('ResizeObserver' in window)new ResizeObserver(measureHeader).observe(header);
+window.addEventListener('resize',measureHeader);
+window.addEventListener('scroll',updateHeader,{passive:true});
+
+function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${aboutSection()}<section id="art-index"><div class="section-heading"><h2>Artwork index</h2><p class="eyebrow">${data.artworks.length} selected works<br>Click a work to explore</p></div><div class="index-layout"><nav class="index-sidebar section-tabs" aria-label="Explore portfolio"><a href="#artwork/index" aria-current="page">Artwork</a><a href="#photography">Photography</a><a href="#ux">UX Projects</a></nav><div class="art-grid">${data.artworks.map((a,i)=>card(a,i)).join('')}</div></div></section><div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#photography">Photography</a></div>`}
 function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography.</h1><div class="intro-bottom"><p>Sissi Zhang</p><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>card(p,j,true)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">03 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function sketchbookPage(){return `<section class="page-intro sketchbook-intro"><p class="eyebrow">Interactive sketchbook / Thinking & design process</p><h1>Sissi’s Sketchbook</h1><div class="sketchbook-overview"><div class="sketchbook-description"><p>This interactive sketchbook explores my thinking and design process. By tracing connections between observations, memories, and references, it invites visitors to follow the branching paths of my thoughts.</p><p class="sketchbook-credit">Designed and coded entirely by me, Sissi Zhang, using HTML, CSS, and JavaScript.</p></div><div class="sketchbook-action"><a class="launch" href="projects/sketchbook/" target="_blank" rel="noopener">Explore the sketchbook</a><p>Drag the images to rearrange the page, and click to explore their connections. Best experienced on a desktop or laptop.</p></div></div></section><figure class="sketchbook-preview"><a href="projects/sketchbook/" target="_blank" rel="noopener" aria-label="Open Sissi’s interactive sketchbook"><img src="projects/sketchbook/assets/book-all.jpg" alt="An open sketchbook filled with drawings, notes, arrows, and collected references" width="1550" height="1079"></a><figcaption>The sketchbook behind the interactive project.</figcaption></figure><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
@@ -15,28 +78,44 @@ function route(){
  if(!data)return;
  let parts=location.hash.slice(1).split('/');
  if(['lantern','sketchbook'].includes(parts[0])){parts=['ux',parts[0]];history.replaceState(null,'','#'+parts.join('/'))}
- let section=parts[0]||'artwork';
- if(section==='main'){window.scrollTo({top:0,behavior:'smooth'});return}
+ const isAbout=parts[0]==='about';
+ let section=isAbout?'artwork':parts[0]||'artwork';
+ if(section==='main'){window.scrollTo({top:0});return}
  if(!['artwork','photography','ux'].includes(section))section='artwork';
  const project=section==='ux'&&['lantern','sketchbook'].includes(parts[1])?parts[1]:'';
  const pageKey=section+(project?'/'+project:'');
- if(pageKey!==activePage){
+ const pageChanged=pageKey!==activePage;
+ if(pageChanged){
   activeSection=section;activePage=pageKey;
   main.innerHTML=section==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
-  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===section?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  watchAbout();
   document.title=`Sissi Zhang — ${section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
-  window.scrollTo(0,0);
+  if(!isAbout && parts[1]!=='index')window.scrollTo({top:0,behavior:'instant'});
+  updateHeader();
  }
  if(['artwork','photography'].includes(section)&&parts[1]==='view'&&parts[2]){
   const collection=section==='artwork'?data.artworks:data.photos;const item=collection.find(x=>x.id===parts[2]);
   if(item){if(!lastFocus)returnHash=`#${section}`;showItem(item);return}
  }
  if(viewer.open){viewer.querySelector('video')?.pause();viewer.close()}
- if(parts[1]==='index')document.querySelector('#art-index')?.scrollIntoView();
+ if(section==='artwork'){
+  document.title='Sissi Zhang — '+(isAbout?'About':'Artwork');
+  const target=isAbout?'#about':parts[1]==='index'?'#art-index':null;
+  if(target)document.querySelector(target).scrollIntoView({behavior:pageChanged?'instant':'auto'});
+  else if(!parts[1] && !viewer.open)window.scrollTo({top:0});
+  updateHeader();
+ }
  else if(section==='photography'&&parts[1])document.getElementById('series-'+parts[1])?.scrollIntoView();
 }
 function showItem(item){activeItems=item.kind==='artwork'?data.artworks:data.photos.filter(x=>x.series===item.series);activeIndex=activeItems.findIndex(x=>x.id===item.id);document.querySelector('#viewer-kind').textContent=item.kind==='artwork'?'01 / Artwork':'02 / Photography';document.querySelector('#viewer-count').textContent=num(activeIndex+1)+' / '+num(activeItems.length);document.querySelector('#viewer-title').textContent=item.title;document.querySelector('#viewer-details').innerHTML=[['Medium',item.medium||(item.kind==='photography'?'Photography':'')],['Dimensions',item.dimensions],['Year',item.year],['Series','']].filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');document.querySelector('#viewer-description').innerHTML=(item.kind==='photography'?[]:item.description.split(/\n\n/)).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#viewer-note').textContent=item.note||'';const media=document.querySelector('#viewer-media');media.querySelector('video')?.pause();media.innerHTML=item.type==='video'?`<video controls playsinline preload="metadata" poster="${item.thumb}" aria-label="${esc(item.title)}"><source src="${item.src}" type="video/mp4">Your browser does not support video playback.</video>`:`<img src="${item.src}" alt="${esc(item.alt||item.title)}" width="${item.width}" height="${item.height}">`;document.querySelector('.viewer-info').scrollTop=0;if(!viewer.open)viewer.showModal()}
 function closeViewer(){viewer.querySelector('video')?.pause();viewer.close();history.replaceState(null,'',returnHash);lastFocus?.focus({preventScroll:true})}
 function navigateItem(delta){const item=activeItems[(activeIndex+delta+activeItems.length)%activeItems.length];history.replaceState(null,'',`#${activeSection}/view/${item.id}`);showItem(item)}
-main.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;lastFocus=button;returnHash=location.hash||'#artwork';location.hash=`${activeSection}/view/${button.dataset.item}`});document.querySelector('.close').addEventListener('click',closeViewer);viewer.addEventListener('cancel',e=>{e.preventDefault();closeViewer()});viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer()});document.querySelector('#previous').addEventListener('click',()=>navigateItem(-1));document.querySelector('#next').addEventListener('click',()=>navigateItem(1));document.addEventListener('keydown',e=>{if(!viewer.open||['VIDEO','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navigateItem(1)}if(e.key==='ArrowLeft'){e.preventDefault();navigateItem(-1)}});window.addEventListener('hashchange',route);document.querySelector('.wordmark').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+main.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;lastFocus=button;returnHash=location.hash||'#artwork';location.hash=`${activeSection}/view/${button.dataset.item}`});document.querySelector('.close').addEventListener('click',closeViewer);viewer.addEventListener('cancel',e=>{e.preventDefault();closeViewer()});viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer()});document.querySelector('#previous').addEventListener('click',()=>navigateItem(-1));document.querySelector('#next').addEventListener('click',()=>navigateItem(1));document.addEventListener('keydown',e=>{if(!viewer.open||['VIDEO','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navigateItem(1)}if(e.key==='ArrowLeft'){e.preventDefault();navigateItem(-1)}});window.addEventListener('hashchange',route);document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(!link || link.hash!==location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+ if(['#artwork','#artwork/index','#about','#main'].includes(link.hash)){
+  event.preventDefault();
+  route();
+ }
+});
 fetch('portfolio-data.json').then(r=>{if(!r.ok)throw Error('Could not load portfolio');return r.json()}).then(d=>{data=d;route()}).catch(()=>{main.innerHTML='<p class="loading">The collection could not load. Please refresh to try again.</p>'});
