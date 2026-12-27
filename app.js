@@ -37,6 +37,29 @@ function aboutSection(){
 }
 
 const header=document.querySelector('.site-header');
+const floatingIndex=document.querySelector('.floating-index');
+const indexToggle=floatingIndex.querySelector('.index-toggle');
+const sectionMenu=document.querySelector('#section-menu');
+function setIndexOpen(open){
+ sectionMenu.hidden=!open;
+ indexToggle.setAttribute('aria-expanded',open);
+}
+indexToggle.addEventListener('click',()=>setIndexOpen(sectionMenu.hidden));
+sectionMenu.addEventListener('click',event=>{
+ if(event.target.closest('a'))setIndexOpen(false);
+});
+document.addEventListener('pointerdown',event=>{
+ if(!sectionMenu.hidden && !floatingIndex.contains(event.target))setIndexOpen(false);
+});
+floatingIndex.addEventListener('focusout',event=>{
+ if(!floatingIndex.contains(event.relatedTarget))setIndexOpen(false);
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!sectionMenu.hidden){
+  setIndexOpen(false);
+  indexToggle.focus({preventScroll:true});
+ }
+});
 function highlightSection(section){
  header.querySelectorAll('[data-nav]').forEach(link=>{
   if(link.dataset.nav===section)link.setAttribute('aria-current','page');
@@ -65,6 +88,13 @@ function updateHeader(){
  const about=document.querySelector('#about');
  const rect=about?.getBoundingClientRect();
  const edge=header.offsetHeight+1;
+ const inArt=Boolean(rect && rect.bottom<=edge);
+ if(floatingIndex.hidden===inArt){
+  if(!inArt)setIndexOpen(false);
+  floatingIndex.hidden=!inArt;
+  header.inert=inArt;
+  document.body.classList.toggle('in-art',inArt);
+ }
  const overAbout=rect && rect.top<=edge && rect.bottom>edge;
  header.classList.toggle('on-black',Boolean(overAbout));
  const midpoint=(innerHeight+edge)/2;
@@ -84,7 +114,91 @@ reducedMotion.addEventListener('change',()=>{
 window.addEventListener('resize',measureHeader);
 window.addEventListener('scroll',updateHeader,{passive:true});
 
-function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${aboutSection()}<section id="art-index" aria-label="Artwork"><div class="index-layout"><nav class="index-sidebar section-tabs" aria-label="Explore portfolio"><a href="#artwork/index" aria-current="page">Artwork</a><a href="#photography">Photography</a><a href="#ux">UX Projects</a></nav><div class="art-grid">${data.artworks.map((a,i)=>card(a,i)).join('')}</div></div></section><div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#photography">Photography</a></div>`}
+// The supplied paintings, in their presentation order. Reuse the full-size portfolio files.
+const featuredArt=[
+ ['resilience','A painted skeleton and green vines stretch across two black canvases.'],
+ ['among-the-flock','A small figure in a red hat stands beneath a flock of long-legged sheep.'],
+ ['obedience','A woman looks back at a white rabbit stirring a pot in a dim kitchen.'],
+ ['who-are-you-following','A procession of paper figures follows two pigs through a cornfield.'],
+ ['crossroad','A reclining figure on a couch turns toward the light, headphones on.']
+];
+function artworkFeature(){
+ const works=featuredArt.map(([id])=>data.artworks.find(work=>work.id===id));
+ const others=data.artworks.filter(work=>!works.includes(work));
+ return `<section id="art-index" aria-labelledby="art-title">
+  <div class="art-presentation">
+   <figure class="art-feature" aria-label="Featured artworks" aria-roledescription="carousel">
+    <button type="button" class="painting-stage" aria-label="Show next painting" aria-describedby="art-caption">
+     ${works.map((work,i)=>`<img class="painting${i===0?' is-current':''}" src="${work.src}"
+       alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
+       aria-hidden="${i!==0}" loading="lazy" decoding="async">`).join('')}
+    </button>
+    <figcaption>
+     <div class="art-steps" role="group" aria-label="Choose a painting">
+      ${works.map((work,i)=>`<button type="button" aria-label="Show ${esc(work.title)}" aria-pressed="${i===0}"></button>`).join('')}
+     </div>
+     <div id="art-caption" aria-live="polite" aria-atomic="true">
+      <button type="button" class="painting-name" data-item="${works[0].id}">${esc(works[0].title)}</button>
+      <span class="painting-year">${works[0].year}</span>
+     </div>
+    </figcaption>
+   </figure>
+   <div class="art-intro">
+    <h2 id="art-title">Art works<span>.</span></h2>
+    <div class="art-statement">
+     <p>My paintings, drawings, and mixed media works explore belonging, obedience, and resilience. A figure wears yarn to blend in with a flock of sheep. Vines thread their way through painted bones.</p>
+     <button type="button" class="more-works" aria-expanded="false" aria-controls="other-works">More works</button>
+    </div>
+   </div>
+   <div id="other-works" hidden>
+    ${others.map(work=>`<button type="button" data-item="${work.id}">
+      <span>${esc(work.title)}</span><small>${esc(work.year)}</small>
+    </button>`).join('')}
+   </div>
+  </div>
+ </section>`;
+}
+
+function setupArtwork(){
+ const section=main.querySelector('#art-index');
+ if(!section)return;
+ const stage=section.querySelector('.painting-stage');
+ const paintings=[...stage.querySelectorAll('img')];
+ const steps=[...section.querySelectorAll('.art-steps button')];
+ const name=section.querySelector('.painting-name');
+ const year=section.querySelector('.painting-year');
+ let current=0;
+ function selectPainting(index){
+  current=(index+paintings.length)%paintings.length;
+  const work=data.artworks.find(item=>item.id===featuredArt[current][0]);
+  paintings.forEach((image,i)=>{
+   image.classList.toggle('is-current',i===current);
+   image.setAttribute('aria-hidden',i!==current);
+   steps[i].setAttribute('aria-pressed',i===current);
+  });
+  name.textContent=work.title;
+  name.dataset.item=work.id;
+  year.textContent=work.year;
+ }
+ stage.addEventListener('click',()=>selectPainting(current+1));
+ steps.forEach((button,i)=>button.addEventListener('click',()=>selectPainting(i)));
+ section.querySelector('.art-feature').addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();
+  selectPainting(current+(event.key==='ArrowLeft'?-1:1));
+  if(steps.includes(event.target))steps[current].focus({preventScroll:true});
+ });
+ const more=section.querySelector('.more-works');
+ const list=section.querySelector('#other-works');
+ more.addEventListener('click',()=>{
+  list.hidden=!list.hidden;
+  more.setAttribute('aria-expanded',!list.hidden);
+  more.textContent=list.hidden?'More works':'Show fewer';
+  if(!list.hidden)more.scrollIntoView({block:'start'});
+ });
+}
+
+function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${aboutSection()}${artworkFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#photography">Photography</a></div>`}
 function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography.</h1><div class="intro-bottom"><p>Sissi Zhang</p><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>card(p,j,true)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">03 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function sketchbookPage(){return `<section class="page-intro sketchbook-intro"><p class="eyebrow">Interactive sketchbook / Thinking & design process</p><h1>Sissi’s Sketchbook</h1><div class="sketchbook-overview"><div class="sketchbook-description"><p>This interactive sketchbook explores my thinking and design process. By tracing connections between observations, memories, and references, it invites visitors to follow the branching paths of my thoughts.</p><p class="sketchbook-credit">Designed and coded entirely by me, Sissi Zhang, using HTML, CSS, and JavaScript.</p></div><div class="sketchbook-action"><a class="launch" href="projects/sketchbook/" target="_blank" rel="noopener">Explore the sketchbook</a><p>Drag the images to rearrange the page, and click to explore their connections. Best experienced on a desktop or laptop.</p></div></div></section><figure class="sketchbook-preview"><a href="projects/sketchbook/" target="_blank" rel="noopener" aria-label="Open Sissi’s interactive sketchbook"><img src="projects/sketchbook/assets/book-all.jpg" alt="An open sketchbook filled with drawings, notes, arrows, and collected references" width="1550" height="1079"></a><figcaption>The sketchbook behind the interactive project.</figcaption></figure><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
@@ -105,6 +219,7 @@ function route(){
   activeSection=section;activePage=pageKey;
   main.innerHTML=section==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
   watchAbout();
+  setupArtwork();
   document.title=`Sissi Zhang — ${section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
   if(!isAbout && parts[1]!=='index')window.scrollTo({top:0,behavior:'instant'});
   updateHeader();

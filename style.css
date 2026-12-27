@@ -231,4 +231,135 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   .will-reveal .about-bio { transition-delay: .18s; }
 }
 
-#art-index .index-layout { padding-top: clamp(36px, 5vw, 80px); }
+
+/* A single work above its caption and the collection introduction. */
+#art-index {
+  --wall: #1e1e1e; /* sRGB 30, 30, 30 from the reference */
+  scroll-margin-top: calc(-1 * var(--header-height, 80px));
+  padding: clamp(28px, 4.6svh, 76px) 14vw clamp(60px, 8svh, 110px) var(--pad);
+  background: var(--wall);
+  color: var(--paper);
+  min-height: 100svh;
+}
+.art-presentation { max-width: 1680px; margin-inline: auto; }
+.art-feature { margin: 0; }
+.painting-stage {
+  width: 100%;
+  height: min(60svh, 59vw, 1000px);
+  display: grid;
+  padding: 0;
+  isolation: isolate;
+  background: var(--wall);
+  overflow: hidden;
+  position: relative;
+}
+.painting {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.painting:first-child { background: #b3b3b3; }
+.painting.is-current { opacity: 1; z-index: 1; }
+.art-feature figcaption, #art-caption, .art-steps {
+  display: flex;
+  align-items: center;
+}
+.art-feature figcaption { justify-content: space-between; gap: 20px; padding-block: 4px; }
+.art-steps { width: min(38%, 440px); gap: 6px; }
+.art-steps button { flex: 1; padding: 0; height: 44px; }
+.art-steps button::after { display: block; content: ''; height: 2px; background: #656565; transition: background .25s; }
+.art-steps button[aria-pressed="true"]::after { background: var(--paper); }
+.art-steps button:hover::after { background: var(--red); }
+#art-caption { gap: 14px; }
+.painting-name { padding: 0; min-height: 44px; font: 400 clamp(1.25rem,1.7vw,1.75rem)/1.15 var(--serif); }
+.painting-name:hover { text-decoration: underline; text-underline-offset: .18em; }
+.painting-year { color: #bababa; font-size: .875rem; }
+.art-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; margin-top: clamp(12px, 2svh, 32px); }
+.art-intro h2 { font-size: clamp(5rem, 9vw, 11rem); line-height: .94; margin-left: -.025em; letter-spacing: -.025em; }
+.art-intro h2 span { color: var(--red); }
+.art-statement { padding-top: .42em; font: 400 clamp(1.25rem,1.7vw,1.85rem)/1.32 var(--serif); }
+.art-statement p { line-height: inherit; text-wrap: pretty; color: #ceccc6; }
+.more-works {
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0;
+  margin-top: clamp(16px, 2.5svh, 40px);
+  font: 400 .9rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  min-height: 44px;
+  border-bottom: 1px solid currentColor;
+  scroll-margin-top: 28px;
+}
+.more-works::after { content: '+'; font-size: 1.25rem; }
+.more-works[aria-expanded=true]::after { content: '−'; }
+.more-works:hover { border-color: var(--red); }
+#other-works { margin-top: 40px; border-bottom: 1px solid #505050; }
+#other-works button {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  gap: 24px; padding: 18px 0; border-top: 1px solid #505050; text-align: left;
+  font: 400 clamp(1.65rem,3vw,3.5rem)/1.1 var(--serif);
+}
+#other-works small { font: .875rem var(--mono); color: #bbb; }
+#other-works button:hover span { color: #ff594e; }
+#art-index + .section-end, body:has(#art-index) .site-footer {
+  background: #1e1e1e; color: var(--paper); border-color: #414141;
+}
+body:has(#art-index) .section-end .eyebrow { font-size: .75rem; }
+body:has(#art-index) .site-footer { font-size: .75rem; }
+
+/* The index takes the place of the horizontal navigation in the art section. */
+.site-header { transition: transform .28s ease, background-color .32s, color .32s, border-color .32s; }
+.in-art .site-header { transform: translateY(-100%); }
+.floating-index {
+  position: fixed; z-index: 25; right: var(--pad); top: clamp(28px, 4.6svh, 76px);
+  color: var(--paper);
+}
+.index-toggle { display: flex; align-items: center; flex-direction: column; gap: 14px; padding: 0; }
+.index-disc {
+  display: grid; place-items: center; width: clamp(48px,4.3vw,80px); aspect-ratio: 1;
+  border-radius: 50%; background: var(--red); color: white;
+}
+.index-disc svg { width: 42%; transition: transform .4s ease; }
+.index-toggle:hover svg { transform: rotate(45deg); }
+.index-toggle[aria-expanded=true] svg { transform: rotate(135deg); }
+.index-label { writing-mode: vertical-rl; font: 400 .93rem var(--mono); text-transform: uppercase; letter-spacing: .13em; }
+#section-menu {
+  position: absolute; right: calc(100% + 20px); top: 0; width: min(318px, 75vw);
+  padding: 12px 26px; background: #1e1e1e; color: var(--paper); border: 1px solid #444;
+  box-shadow: 0 15px 50px #0003; max-height: 80svh; overflow: auto;
+}
+#section-menu a { display: block; padding: 12px 0; font: 400 1.95rem/1.12 var(--serif); }
+#section-menu a+a { border-top: 1px solid #383838; }
+#section-menu a:hover, #section-menu [aria-current] { color: #ff594e; }
+@media (max-width: 800px) {
+  #art-index { padding: 84px var(--pad) 56px; min-height: 0; }
+  .floating-index { top: 0; left: 0; right: 0; background: #1e1e1e; padding: 12px var(--pad); }
+  .floating-index .index-toggle { margin-left: auto; }
+  .index-toggle { flex-direction: row-reverse; gap: 10px; padding-left: 15px; background: #1e1e1e; border-radius: 40px; }
+  .index-disc { width: 46px; }
+  .index-label { writing-mode: horizontal-tb; font-size: .875rem; }
+  #section-menu { top: 100%; right: var(--pad); }
+  .painting-stage { height: min(59svh, calc((100vw - 2 * var(--pad)) * .83)); }
+  .art-feature figcaption { gap: 10px; flex-wrap: wrap; }
+  .art-steps { gap: 4px; min-width: 136px; }
+  .art-steps button { min-width: 24px; }
+  #art-caption { gap: 8px; }
+  .painting-year { font-size: .75rem; }
+  .art-intro { grid-template-columns: 1fr; gap: 20px; margin-top: 20px; }
+  .art-intro h2 { font-size: clamp(4.5rem,16vw,7rem); }
+  .art-statement { padding-top: 0; font-size: 1.375rem; }
+  .more-works { scroll-margin-top: calc(84px - var(--header-height)); }
+}
+@media (max-width: 440px) {
+  .art-feature figcaption { display: grid; grid-template-columns: 1fr; gap: 0; padding-top: 0; }
+  .art-steps { width: min(58%, 192px); }
+  .art-steps button { height: 32px; }
+  #art-caption { gap: 12px; }
+  .painting-name { font-size: 1.45rem; min-height: 32px; }
+}
