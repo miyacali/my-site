@@ -10,7 +10,7 @@ function aboutSection(){
   <div class="about-layout">
    <div class="about-greeting">
     <p class="eyebrow">About me</p>
-    <h2 id="about-title">Hi, I’m Sissi<span>.</span></h2>
+    <h2 id="about-title">Hi, I’m Sissi Zhang<span>.</span></h2>
    </div>
    <div class="about-frame">
     <img class="about-portrait" src="assets/sissi-zhang.webp"
@@ -20,8 +20,9 @@ function aboutSection(){
      width="1248" height="1728" decoding="async">
    </div>
    <div class="about-bio">
-    <p>I’m a sophomore at Rice University, double majoring in Business and Visual Arts. I’m concentrating in Marketing and minoring in Entrepreneurship.</p>
-    <p>What makes a brand recognizable before you see its name? What makes you linger on a website? I love exploring these questions through visual identity, user experience, and marketing strategy.</p>
+    <p>I’m a student at Rice University double majoring in Business (Marketing) and Visual Arts, with a minor in Entrepreneurship. I’m drawn to the intersection of design, strategy, and technology, particularly how they shape the way we experience brands, products, and visual stories.</p>
+    <p>My portfolio reflects my creative journey, from traditional fine art and experimental photography to more recent explorations in UI/UX design and branding.</p>
+    <p>I’m currently seeking internship opportunities in branding, marketing, and UI/UX design. If you’re interested in working together, I’d love to connect!</p>
    </div>
   </div>
  </section>`;
