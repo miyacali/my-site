@@ -4,24 +4,12 @@ const lanternURL='https://sissi-revolving-lantern-portfolio.minorgoat4.chatgpt.s
 let data,activeSection='',activePage='',activeItems=[],activeIndex=0,lastFocus=null,returnHash='#artwork';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>String(n).padStart(2,'0');
-function card(item,index,photo=false){
- const image=`<span class="work-image"><img src="${item.thumb}" alt="${esc(item.alt||item.title)}" loading="lazy" width="${item.width}" height="${item.height}">${item.type==='video'?'<span class="play-tag">PLAY FILM ↗</span>':''}</span>`;
- const label=esc(item.title)+(photo?' photograph '+num(index+1):'');
- const content=photo
-  ? `${image}<span class="work-caption"><span>${label}</span><small>↗</small></span>`
-  : artworkTile(item,image);
- return `<button class="work-card" data-item="${esc(item.id)}" aria-label="Enlarge ${label}">${content}</button>`;
-}
-function artworkTile(item,image){
- const medium=(item.medium||'').replace(/, */g,', ');
- const dimensions=(item.dimensions||'').replace(/ *inch(?:es)?/g,' in');
- return `<span class="tile-heading">
-   <span class="tile-title">${esc(item.title)}</span>
-   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21 21 3M4 3h17v17"/></svg>
-   <span class="tile-medium">${esc(medium)}</span>
-  </span>
-  ${image}
-  <span class="tile-details"><span>${esc(dimensions||item.description?.slice(0,60))}</span><span>${esc(item.year)}</span></span>`;
+function photoCard(item,index){
+ const label=esc(item.title)+' photograph '+num(index+1);
+ return `<button class="work-card" data-item="${esc(item.id)}" aria-label="Enlarge ${label}">
+  <span class="work-image"><img src="${item.thumb}" alt="${esc(item.alt||item.title)}" loading="lazy" width="${item.width}" height="${item.height}"></span>
+  <span class="work-caption"><span>${label}</span><small>↗</small></span>
+ </button>`;
 }
 function aboutSection(){
  return `<section class="about" id="about" aria-labelledby="about-title">
@@ -193,17 +181,135 @@ function setupArtwork(){
 }
 
 function galleryPage(){
+ // Mix portrait and landscape works so the three loops are similar in length.
+ const rows=[[],[],[]];
+ const widths=[0,0,0];
+ const ratio=item=>item.width/item.height;
+ [...data.artworks].sort((a,b)=>ratio(b)-ratio(a)).forEach(item=>{
+  const i=widths.indexOf(Math.min(...widths));
+  rows[i].push(item);
+  widths[i]+=ratio(item);
+ });
+ rows.forEach(row=>row.sort((a,b)=>data.artworks.indexOf(a)-data.artworks.indexOf(b)));
  return `<section class="art-gallery" aria-label="Artwork gallery">
   <div class="gallery-heading">
    <h1><span aria-hidden="true">/</span> Art works</h1>
-   <a class="back-to-featured" href="#artwork/index">← Back to featured works</a>
+   <div class="gallery-actions">
+    <button type="button" class="motion-toggle"></button>
+    <a class="back-to-featured" href="#artwork/index">← Back to featured works</a>
+   </div>
   </div>
-  <div class="art-grid">${data.artworks.map((item,i)=>card(item,i)).join('')}</div>
+  <div class="art-rows">${rows.map((row,i)=>`
+   <div class="art-row" role="group" aria-label="Artwork row ${i+1}">
+    <div class="art-track">
+     <div class="art-set">${row.map(item=>`
+      <button type="button" class="work-card" data-item="${esc(item.id)}" aria-label="Enlarge ${esc(item.title)}">
+       <img src="${item.thumb}" width="${item.width}" height="${item.height}" alt="${esc(item.title)}" draggable="false">
+       ${item.type==='video'?'<span class="play-tag">PLAY FILM ↗</span>':''}
+      </button>`).join('')}
+     </div>
+    </div>
+   </div>`).join('')}
+  </div>
  </section>`;
 }
 
+function setupGallery(){
+ const gallery=main.querySelector('.art-gallery');
+ const toggle=gallery.querySelector('.motion-toggle');
+ let paused=reducedMotion.matches;
+ const controls=[...gallery.querySelectorAll('.art-row')].map((row,i)=>{
+  const track=row.querySelector('.art-track');
+  const set=track.firstElementChild;
+  // The second copy meets the first at the seam. Only the originals are tab stops.
+  const repeat=set.cloneNode(true);
+  repeat.setAttribute('aria-hidden','true');
+  repeat.querySelectorAll('button').forEach(button=>button.tabIndex=-1);
+  track.append(repeat);
+  const duration=[95000,100000,90000][i];
+  const direction=i===1 ? 1 : -1;
+  const loop=track.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],
+   {duration,iterations:Infinity,direction:direction===1?'normal':'reverse'});
+  loop.currentTime=duration*[.062,.105,.084][i];
+  let hovering=false, keyboardFocus=false, touchStart=null, dragged=false;
+  function sync(){
+   if(paused||hovering||touchStart!==null||keyboardFocus){
+    loop.pause();
+   }else loop.play();
+  }
+  function moveBy(px){
+   const time=loop.currentTime+direction*px*duration/set.getBoundingClientRect().width;
+   loop.currentTime=((time%duration)+duration)%duration;
+  }
+  row.addEventListener('pointermove',event=>{
+   if(event.pointerType==='mouse'&&keyboardFocus){
+    keyboardFocus=false;
+    sync();
+   }
+  });
+  row.addEventListener('pointerover',event=>{
+   if(event.pointerType==='touch')return;
+   hovering=!!event.target.closest('.work-card');
+   sync();
+  });
+  row.addEventListener('pointerleave',()=>{
+   hovering=false;
+   sync();
+  });
+  row.addEventListener('focusin',event=>{
+   if(!event.target.matches(':focus-visible')||event.target.tabIndex<0||hovering)return;
+   keyboardFocus=true;
+   sync();
+   const box=event.target.getBoundingClientRect();
+   if(box.left<0||box.right>row.clientWidth){
+    // Position the original button in view, including at the start of the loop.
+    const x=Math.max(.01,event.target.offsetLeft-(row.clientWidth-box.width)/2);
+    const fraction=x/set.getBoundingClientRect().width;
+    loop.currentTime=duration*(direction===1?fraction:1-fraction);
+   }
+  });
+  row.addEventListener('focusout',()=>{keyboardFocus=false;sync()});
+  row.addEventListener('wheel',event=>{
+   if(Math.abs(event.deltaX)<=Math.abs(event.deltaY))return;
+   event.preventDefault();
+   moveBy(event.deltaX);
+  },{passive:false});
+  row.addEventListener('pointerdown',event=>{
+   dragged=keyboardFocus=false;
+   if(event.pointerType!=='touch')return;
+   touchStart=event.clientX;
+   sync();
+  });
+  row.addEventListener('pointermove',event=>{
+   if(touchStart===null)return;
+   const dx=touchStart-event.clientX;
+   if(!dragged&&Math.abs(dx)<6)return;
+   dragged=true;
+   moveBy(dx);
+   touchStart=event.clientX;
+  });
+  function endTouch(){touchStart=null;sync()}
+  row.addEventListener('pointerup',endTouch);
+  row.addEventListener('pointercancel',endTouch);
+  row.addEventListener('click',event=>{
+   if(dragged&&event.detail)event.stopPropagation();
+   dragged=false;
+  },true);
+  return sync;
+ });
+ function setPaused(value){
+  paused=value;
+  toggle.textContent=paused?'Play':'Pause';
+  toggle.setAttribute('aria-label',paused?'Play gallery motion':'Pause gallery motion');
+  toggle.classList.toggle('paused',paused);
+  controls.forEach(sync=>sync());
+ }
+ toggle.addEventListener('click',()=>setPaused(!paused));
+ setPaused(paused);
+}
+
 function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${aboutSection()}${artworkFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#photography">Photography</a></div>`}
-function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography.</h1><div class="intro-bottom"><p>Sissi Zhang</p><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>card(p,j,true)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
+function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography.</h1><div class="intro-bottom"><p>Sissi Zhang</p><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>photoCard(p,j)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">03 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function sketchbookPage(){return `<section class="page-intro sketchbook-intro"><p class="eyebrow">Interactive sketchbook / Thinking & design process</p><h1>Sissi’s Sketchbook</h1><div class="sketchbook-overview"><div class="sketchbook-description"><p>This interactive sketchbook explores my thinking and design process. By tracing connections between observations, memories, and references, it invites visitors to follow the branching paths of my thoughts.</p><p class="sketchbook-credit">Designed and coded entirely by me, Sissi Zhang, using HTML, CSS, and JavaScript.</p></div><div class="sketchbook-action"><a class="launch" href="projects/sketchbook/" target="_blank" rel="noopener">Explore the sketchbook</a><p>Drag the images to rearrange the page, and click to explore their connections. Best experienced on a desktop or laptop.</p></div></div></section><figure class="sketchbook-preview"><a href="projects/sketchbook/" target="_blank" rel="noopener" aria-label="Open Sissi’s interactive sketchbook"><img src="projects/sketchbook/assets/book-all.jpg" alt="An open sketchbook filled with drawings, notes, arrows, and collected references" width="1550" height="1079"></a><figcaption>The sketchbook behind the interactive project.</figcaption></figure><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function uxNavigation(project=''){return `<nav class="ux-navigation" aria-label="UX project navigation"><a class="ux-back" href="#ux" ${!project?'aria-current="page"':''}>All UX projects</a><div class="ux-tabs"><a href="#ux/lantern" ${project==='lantern'?'aria-current="page"':''}>Revolving Lantern</a><a href="#ux/sketchbook" ${project==='sketchbook'?'aria-current="page"':''}>Sketchbook</a></div></nav>`}
@@ -225,6 +331,7 @@ function route(){
   main.innerHTML=gallery?galleryPage():section==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
   watchAbout();
   setupArtwork();
+  if(gallery)setupGallery();
   document.title=`Sissi Zhang — ${gallery?'Artwork gallery':section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
   if(!isAbout && parts[1]!=='index')window.scrollTo({top:0,behavior:'instant'});
   updateHeader();
