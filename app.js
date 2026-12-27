@@ -124,7 +124,6 @@ const featuredArt=[
 ];
 function artworkFeature(){
  const works=featuredArt.map(([id])=>data.artworks.find(work=>work.id===id));
- const others=data.artworks.filter(work=>!works.includes(work));
  return `<section id="art-index" aria-labelledby="art-title">
   <div class="art-presentation">
    <figure class="art-feature" aria-label="Featured artworks" aria-roledescription="carousel">
@@ -147,18 +146,14 @@ function artworkFeature(){
     <h2 id="art-title">Art works<span>.</span></h2>
     <div class="art-statement">
      <p>My paintings, drawings, and mixed media works explore belonging, obedience, and resilience. A figure wears yarn to blend in with a flock of sheep. Vines thread their way through painted bones.</p>
-     <button type="button" class="more-works" aria-expanded="false" aria-controls="other-works">More works</button>
+     <a class="more-works" href="#artwork/gallery">More works</a>
     </div>
-   </div>
-   <div id="other-works" hidden>
-    ${others.map(work=>`<button type="button" data-item="${work.id}">
-      <span>${esc(work.title)}</span><small>${esc(work.year)}</small>
-    </button>`).join('')}
    </div>
   </div>
  </section>`;
 }
 
+let featuredPosition=0;
 function setupArtwork(){
  const section=main.querySelector('#art-index');
  if(!section)return;
@@ -170,6 +165,7 @@ function setupArtwork(){
  let current=0;
  function selectPainting(index){
   current=(index+paintings.length)%paintings.length;
+  featuredPosition=current;
   const work=data.artworks.find(item=>item.id===featuredArt[current][0]);
   paintings.forEach((image,i)=>{
    image.classList.toggle('is-current',i===current);
@@ -188,14 +184,14 @@ function setupArtwork(){
   selectPainting(current+(event.key==='ArrowLeft'?-1:1));
   if(steps.includes(event.target))steps[current].focus({preventScroll:true});
  });
- const more=section.querySelector('.more-works');
- const list=section.querySelector('#other-works');
- more.addEventListener('click',()=>{
-  list.hidden=!list.hidden;
-  more.setAttribute('aria-expanded',!list.hidden);
-  more.textContent=list.hidden?'More works':'Show fewer';
-  if(!list.hidden)more.scrollIntoView({block:'start'});
- });
+ selectPainting(featuredPosition);
+}
+
+function galleryPage(){
+ return `<section class="art-gallery" aria-label="Artwork gallery">
+  <a class="back-to-featured" href="#artwork/index">Back to featured works</a>
+  <div class="art-grid">${data.artworks.map((item,i)=>card(item,i)).join('')}</div>
+ </section>`;
 }
 
 function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${aboutSection()}${artworkFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#photography">Photography</a></div>`}
@@ -213,22 +209,30 @@ function route(){
  if(section==='main'){window.scrollTo({top:0});return}
  if(!['artwork','photography','ux'].includes(section))section='artwork';
  const project=section==='ux'&&['lantern','sketchbook'].includes(parts[1])?parts[1]:'';
- const pageKey=section+(project?'/'+project:'');
+ const gallery=section==='artwork' && parts[1]==='gallery';
+ const pageKey=gallery?'artwork/gallery':section+(project?'/'+project:'');
  const pageChanged=pageKey!==activePage;
  if(pageChanged){
   activeSection=section;activePage=pageKey;
-  main.innerHTML=section==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
+  main.innerHTML=gallery?galleryPage():section==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
   watchAbout();
   setupArtwork();
-  document.title=`Sissi Zhang — ${section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
+  document.title=`Sissi Zhang — ${gallery?'Artwork gallery':section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
   if(!isAbout && parts[1]!=='index')window.scrollTo({top:0,behavior:'instant'});
   updateHeader();
  }
- if(['artwork','photography'].includes(section)&&parts[1]==='view'&&parts[2]){
-  const collection=section==='artwork'?data.artworks:data.photos;const item=collection.find(x=>x.id===parts[2]);
-  if(item){if(!lastFocus)returnHash=`#${section}`;showItem(item);return}
+ const [action,itemId]=parts.slice(gallery?2:1);
+ if(['artwork','photography'].includes(section)&&action==='view'&&itemId){
+  const collection=section==='artwork'?data.artworks:data.photos;
+  const item=collection.find(x=>x.id===itemId);
+  if(item){
+   if(!lastFocus?.isConnected)returnHash='#'+pageKey;
+   showItem(item);
+   return;
+  }
  }
  if(viewer.open){viewer.querySelector('video')?.pause();viewer.close()}
+ if(gallery)return;
  if(section==='artwork'){
   document.title='Sissi Zhang — '+(isAbout?'About':'Artwork');
   const target=isAbout?'#about':parts[1]==='index'?'#art-index':null;
@@ -240,8 +244,8 @@ function route(){
 }
 function showItem(item){activeItems=item.kind==='artwork'?data.artworks:data.photos.filter(x=>x.series===item.series);activeIndex=activeItems.findIndex(x=>x.id===item.id);document.querySelector('#viewer-kind').textContent=item.kind==='artwork'?'01 / Artwork':'02 / Photography';document.querySelector('#viewer-count').textContent=num(activeIndex+1)+' / '+num(activeItems.length);document.querySelector('#viewer-title').textContent=item.title;document.querySelector('#viewer-details').innerHTML=[['Medium',item.medium||(item.kind==='photography'?'Photography':'')],['Dimensions',item.dimensions],['Year',item.year],['Series','']].filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');document.querySelector('#viewer-description').innerHTML=(item.kind==='photography'?[]:item.description.split(/\n\n/)).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#viewer-note').textContent=item.note||'';const media=document.querySelector('#viewer-media');media.querySelector('video')?.pause();media.innerHTML=item.type==='video'?`<video controls playsinline preload="metadata" poster="${item.thumb}" aria-label="${esc(item.title)}"><source src="${item.src}" type="video/mp4">Your browser does not support video playback.</video>`:`<img src="${item.src}" alt="${esc(item.alt||item.title)}" width="${item.width}" height="${item.height}">`;document.querySelector('.viewer-info').scrollTop=0;if(!viewer.open)viewer.showModal()}
 function closeViewer(){viewer.querySelector('video')?.pause();viewer.close();history.replaceState(null,'',returnHash);lastFocus?.focus({preventScroll:true})}
-function navigateItem(delta){const item=activeItems[(activeIndex+delta+activeItems.length)%activeItems.length];history.replaceState(null,'',`#${activeSection}/view/${item.id}`);showItem(item)}
-main.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;lastFocus=button;returnHash=location.hash||'#artwork';location.hash=`${activeSection}/view/${button.dataset.item}`});document.querySelector('.close').addEventListener('click',closeViewer);viewer.addEventListener('cancel',e=>{e.preventDefault();closeViewer()});viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer()});document.querySelector('#previous').addEventListener('click',()=>navigateItem(-1));document.querySelector('#next').addEventListener('click',()=>navigateItem(1));document.addEventListener('keydown',e=>{if(!viewer.open||['VIDEO','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navigateItem(1)}if(e.key==='ArrowLeft'){e.preventDefault();navigateItem(-1)}});window.addEventListener('hashchange',route);document.addEventListener('click',event=>{
+function navigateItem(delta){const item=activeItems[(activeIndex+delta+activeItems.length)%activeItems.length];history.replaceState(null,'',`#${activePage}/view/${item.id}`);showItem(item)}
+main.addEventListener('click',e=>{const button=e.target.closest('[data-item]');if(!button)return;lastFocus=button;returnHash=location.hash||'#artwork';location.hash=`${activePage}/view/${button.dataset.item}`});document.querySelector('.close').addEventListener('click',closeViewer);viewer.addEventListener('cancel',e=>{e.preventDefault();closeViewer()});viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer()});document.querySelector('#previous').addEventListener('click',()=>navigateItem(-1));document.querySelector('#next').addEventListener('click',()=>navigateItem(1));document.addEventListener('keydown',e=>{if(!viewer.open||['VIDEO','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navigateItem(1)}if(e.key==='ArrowLeft'){e.preventDefault();navigateItem(-1)}});window.addEventListener('hashchange',route);document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link || link.hash!==location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
  if(['#artwork','#artwork/index','#about','#main'].includes(link.hash)){
