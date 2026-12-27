@@ -37,28 +37,8 @@ function aboutSection(){
 }
 
 const header=document.querySelector('.site-header');
-const floatingIndex=document.querySelector('.floating-index');
-const indexToggle=floatingIndex.querySelector('.index-toggle');
-const sectionMenu=document.querySelector('#section-menu');
-function setIndexOpen(open){
- sectionMenu.hidden=!open;
- indexToggle.setAttribute('aria-expanded',open);
-}
-indexToggle.addEventListener('click',()=>setIndexOpen(sectionMenu.hidden));
-sectionMenu.addEventListener('click',event=>{
- if(event.target.closest('a'))setIndexOpen(false);
-});
-document.addEventListener('pointerdown',event=>{
- if(!sectionMenu.hidden && !floatingIndex.contains(event.target))setIndexOpen(false);
-});
-floatingIndex.addEventListener('focusout',event=>{
- if(!floatingIndex.contains(event.relatedTarget))setIndexOpen(false);
-});
-document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!sectionMenu.hidden){
-  setIndexOpen(false);
-  indexToggle.focus({preventScroll:true});
- }
+document.querySelector('.back-to-top').addEventListener('click',()=>{
+ main.focus({preventScroll:true});
 });
 function highlightSection(section){
  header.querySelectorAll('[data-nav]').forEach(link=>{
@@ -88,23 +68,9 @@ function updateHeader(){
  const about=document.querySelector('#about');
  const rect=about?.getBoundingClientRect();
  const edge=header.offsetHeight+1;
- const useIndex=Boolean(rect && rect.top<=edge);
- const onAbout=useIndex && rect.bottom>edge;
- if(floatingIndex.hidden===useIndex){
-  if(!useIndex)setIndexOpen(false);
-  floatingIndex.hidden=!useIndex;
-  header.inert=useIndex;
-  document.body.classList.toggle('using-index',useIndex);
- }
- if(useIndex){
-  const current=onAbout?'#about':'#artwork/index';
-  if(sectionMenu.querySelector('[aria-current]')?.hash!==current){
-   sectionMenu.querySelector('[aria-current]')?.removeAttribute('aria-current');
-   sectionMenu.querySelector(`[href="${current}"]`).setAttribute('aria-current','location');
-  }
- }
- floatingIndex.classList.toggle('over-about',onAbout);
- const section=onAbout?'about':activeSection;
+ const hideHeader=Boolean(rect && rect.top<=edge);
+ if(header.inert!==hideHeader)header.inert=hideHeader;
+ const section=hideHeader && rect.bottom>edge?'about':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
 function measureHeader(){
