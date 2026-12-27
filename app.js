@@ -226,14 +226,14 @@ function setupGallery(){
   repeat.setAttribute('aria-hidden','true');
   repeat.querySelectorAll('button').forEach(button=>button.tabIndex=-1);
   track.append(repeat);
-  const duration=[95000,100000,90000][i];
+  const duration=[190000,200000,180000][i];
   const direction=i===1 ? 1 : -1;
   const loop=track.animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],
    {duration,iterations:Infinity,direction:direction===1?'normal':'reverse'});
   loop.currentTime=duration*[.062,.105,.084][i];
-  let hovering=false, keyboardFocus=false, touchStart=null, dragged=false;
+  let hovering=false, keyboardFocus=false, pointer=null, dragged=false;
   function sync(){
-   if(paused||hovering||touchStart!==null||keyboardFocus){
+   if(paused||hovering||pointer!==null||keyboardFocus){
     loop.pause();
    }else loop.play();
   }
@@ -241,12 +241,6 @@ function setupGallery(){
    const time=loop.currentTime+direction*px*duration/set.getBoundingClientRect().width;
    loop.currentTime=((time%duration)+duration)%duration;
   }
-  row.addEventListener('pointermove',event=>{
-   if(event.pointerType==='mouse'&&keyboardFocus){
-    keyboardFocus=false;
-    sync();
-   }
-  });
   row.addEventListener('pointerover',event=>{
    if(event.pointerType==='touch')return;
    hovering=!!event.target.closest('.work-card');
@@ -275,24 +269,44 @@ function setupGallery(){
    moveBy(event.deltaX);
   },{passive:false});
   row.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary||event.button!==0||pointer)return;
    dragged=keyboardFocus=false;
-   if(event.pointerType!=='touch')return;
-   touchStart=event.clientX;
+   pointer={id:event.pointerId,x:event.clientX};
+   // Capture on the original target so an ordinary click still opens the artwork.
+   event.target.setPointerCapture(event.pointerId);
    sync();
   });
   row.addEventListener('pointermove',event=>{
-   if(touchStart===null)return;
-   const dx=touchStart-event.clientX;
-   if(!dragged&&Math.abs(dx)<6)return;
-   dragged=true;
+   if(event.pointerType==='mouse'&&keyboardFocus){
+    keyboardFocus=false;
+    sync();
+   }
+   if(pointer?.id!==event.pointerId)return;
+   const dx=pointer.x-event.clientX;
+   if(!dragged){
+    if(Math.abs(dx)<6)return;
+    dragged=true;
+    row.classList.add('dragging');
+   }
    moveBy(dx);
-   touchStart=event.clientX;
+   pointer.x=event.clientX;
   });
-  function endTouch(){touchStart=null;sync()}
-  row.addEventListener('pointerup',endTouch);
-  row.addEventListener('pointercancel',endTouch);
+  function endDrag(event){
+   if(pointer?.id!==event.pointerId)return;
+   pointer=null;
+   row.classList.remove('dragging');
+   const over=document.elementFromPoint(event.clientX,event.clientY)?.closest('.work-card');
+   hovering=event.pointerType!=='touch'&&!!over&&row.contains(over);
+   sync();
+  }
+  row.addEventListener('pointerup',endDrag);
+  row.addEventListener('pointercancel',endDrag);
+  row.addEventListener('lostpointercapture',endDrag);
   row.addEventListener('click',event=>{
-   if(dragged&&event.detail)event.stopPropagation();
+   if(dragged&&event.detail){
+    event.preventDefault();
+    event.stopPropagation();
+   }
    dragged=false;
   },true);
   return sync;

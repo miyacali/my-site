@@ -378,10 +378,17 @@ body:has(.art-gallery) .site-footer {
   overflow: clip;
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  row-gap: clamp(64px, 7vw, 200px);
   padding-block: var(--gap);
 }
-.art-row { touch-action: pan-y pinch-zoom; }
+.art-row {
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.art-row .work-card { cursor: inherit; }
+.art-row.dragging { cursor: grabbing; }
 .art-track, .art-set { display: flex; width: max-content; }
 .art-set { flex: none; min-width: 100vw; justify-content: space-between; gap: var(--gap); padding-right: var(--gap); }
 .art-row .work-card {
