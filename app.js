@@ -23,6 +23,14 @@ function aboutSection(){
     <p>I’m a student at Rice University double majoring in Business (Marketing) and Visual Arts, with a minor in Entrepreneurship. I’m drawn to the intersection of design, strategy, and technology, particularly how they shape the way we experience brands, products, and visual stories.</p>
     <p>My portfolio reflects my creative journey, from traditional fine art and experimental photography to more recent explorations in UI/UX design and branding.</p>
     <p>I’m currently seeking internship opportunities in branding, marketing, and UI/UX design. If you’re interested in working together, I’d love to connect!</p>
+    <section class="about-contacts" aria-labelledby="contacts-title">
+     <h3 class="eyebrow" id="contacts-title">Contacts</h3>
+     <address>
+      <a href="mailto:sissizhang1225@gmail.com">sissizhang1225@gmail.com</a>
+      <a href="https://www.instagram.com/sissi_zhang1225/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.linkedin.com/in/xinyi-sissi-zhang/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+     </address>
+    </section>
    </div>
   </div>
  </section>`;

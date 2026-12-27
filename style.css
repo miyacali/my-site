@@ -129,14 +129,14 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   column-gap: 10%;
 }
 .about-greeting { grid-area: 2 / 1; }
-.about-greeting .eyebrow {
+.about .eyebrow {
   display: flex;
   align-items: center;
   gap: 1rem;
   font-size: .8125rem;
   letter-spacing: .09em;
 }
-.about-greeting .eyebrow::before { content: ""; width: 3rem; height: 2px; background: var(--red); }
+.about .eyebrow::before { content: ""; width: 3rem; height: 2px; background: var(--red); }
 .about h2 {
   margin: clamp(22px, 2.4vw, 40px) 0 clamp(28px, 3vw, 52px) -.035em;
   font-size: clamp(2.875rem, 6.55vw, 6.55rem);
@@ -164,6 +164,31 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 }
 .about-bio p { line-height: inherit; }
 .about-bio p + p { margin-top: .95em; }
+.about-contacts { margin-top: clamp(28px, 2.6vw, 44px); }
+.about-contacts .eyebrow { font-family: var(--mono); }
+.about-contacts address {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(22px, 2.3vw, 38px);
+  margin-top: 6px;
+  font-style: normal;
+  font-size: clamp(1.25rem, 1.55vw, 1.55rem);
+}
+.about-contacts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .24em;
+  text-decoration-color: #888;
+  transition: text-decoration-color .2s;
+}
+.about-contacts a:is(:hover, :focus-visible) { text-decoration-color: var(--red); }
+@media (min-width: 701px) and (max-width: 975px), (max-width: 455px) {
+  .about-contacts address { display: grid; grid-template-columns: max-content max-content; }
+  .about-contacts a:first-child { grid-column: 1 / -1; }
+}
 @media (max-width: 900px) {
   .about { padding-inline: var(--pad); }
   .about-layout { column-gap: 6%; }
