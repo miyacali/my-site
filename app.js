@@ -4,7 +4,25 @@ const lanternURL='https://sissi-revolving-lantern-portfolio.minorgoat4.chatgpt.s
 let data,activeSection='',activePage='',activeItems=[],activeIndex=0,lastFocus=null,returnHash='#artwork';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>String(n).padStart(2,'0');
-function card(item,index,photo=false){return `<button class="work-card" data-item="${esc(item.id)}" aria-label="Enlarge ${esc(item.title)}${photo?' photograph '+num(index+1):''}"><div class="work-image"><img src="${item.thumb}" alt="${esc(item.alt||item.title)}" loading="lazy" width="${item.width}" height="${item.height}">${item.type==='video'?'<span class="play-tag">PLAY FILM ↗</span>':''}</div><div class="work-caption"><span>${photo?num(index+1)+' / '+'Photography':esc(item.title)}</span><small>${photo?'↗':esc(item.year)}</small></div></button>`}
+function card(item,index,photo=false){
+ const image=`<span class="work-image"><img src="${item.thumb}" alt="${esc(item.alt||item.title)}" loading="lazy" width="${item.width}" height="${item.height}">${item.type==='video'?'<span class="play-tag">PLAY FILM ↗</span>':''}</span>`;
+ const label=esc(item.title)+(photo?' photograph '+num(index+1):'');
+ const content=photo
+  ? `${image}<span class="work-caption"><span>${label}</span><small>↗</small></span>`
+  : artworkTile(item,image);
+ return `<button class="work-card" data-item="${esc(item.id)}" aria-label="Enlarge ${label}">${content}</button>`;
+}
+function artworkTile(item,image){
+ const medium=(item.medium||'').replace(/, */g,', ');
+ const dimensions=(item.dimensions||'').replace(/ *inch(?:es)?/g,' in');
+ return `<span class="tile-heading">
+   <span class="tile-title">${esc(item.title)}</span>
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 21 21 3M4 3h17v17"/></svg>
+   <span class="tile-medium">${esc(medium)}</span>
+  </span>
+  ${image}
+  <span class="tile-details"><span>${esc(dimensions||item.description?.slice(0,60))}</span><span>${esc(item.year)}</span></span>`;
+}
 function aboutSection(){
  return `<section class="about" id="about" aria-labelledby="about-title">
   <div class="about-layout">
@@ -176,7 +194,10 @@ function setupArtwork(){
 
 function galleryPage(){
  return `<section class="art-gallery" aria-label="Artwork gallery">
-  <a class="back-to-featured" href="#artwork/index">Back to featured works</a>
+  <div class="gallery-heading">
+   <h1><span aria-hidden="true">/</span> Art works</h1>
+   <a class="back-to-featured" href="#artwork/index">← Back to featured works</a>
+  </div>
   <div class="art-grid">${data.artworks.map((item,i)=>card(item,i)).join('')}</div>
  </section>`;
 }
