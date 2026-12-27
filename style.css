@@ -378,7 +378,7 @@ body:has(.art-gallery) .site-footer {
   overflow: clip;
   display: flex;
   flex-direction: column;
-  row-gap: clamp(152px, 17vw, 480px);
+  row-gap: clamp(129px, 14.45vw, 408px);
   padding-block: clamp(146px, 15vw, 396px) var(--gap);
 }
 .art-row {
