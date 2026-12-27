@@ -89,6 +89,13 @@ function updateHeader(){
  const rect=about?.getBoundingClientRect();
  const edge=header.offsetHeight+1;
  const inArt=Boolean(rect && rect.bottom<=edge);
+ // About ends exactly where the artwork begins. Ease the painting into place
+ // at a slower scroll speed, then stop moving it when the section reaches the top.
+ const artwork=main.querySelector('#art-index');
+ if(artwork && rect){
+  const offset=reducedMotion.matches?0:Math.min(160,Math.max(0,rect.bottom)*.2);
+  artwork.style.setProperty('--entry-offset',(-offset).toFixed(2)+'px');
+ }
  if(floatingIndex.hidden===inArt){
   if(!inArt)setIndexOpen(false);
   floatingIndex.hidden=!inArt;
@@ -127,11 +134,13 @@ function artworkFeature(){
  return `<section id="art-index" aria-labelledby="art-title">
   <div class="art-presentation">
    <figure class="art-feature" aria-label="Featured artworks" aria-roledescription="carousel">
-    <button type="button" class="painting-stage" aria-label="Show next painting" aria-describedby="art-caption">
+    <div class="painting-stage">
      ${works.map((work,i)=>`<img class="painting${i===0?' is-current':''}" src="${work.src}"
        alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
        aria-hidden="${i!==0}" loading="lazy" decoding="async">`).join('')}
-    </button>
+     <button type="button" class="painting-prev" aria-label="Show previous painting" aria-describedby="art-caption"></button>
+     <button type="button" class="painting-next" aria-label="Show next painting" aria-describedby="art-caption"></button>
+    </div>
     <figcaption>
      <div class="art-steps" role="group" aria-label="Choose a painting">
       ${works.map((work,i)=>`<button type="button" aria-label="Show ${esc(work.title)}" aria-pressed="${i===0}"></button>`).join('')}
@@ -176,7 +185,8 @@ function setupArtwork(){
   name.dataset.item=work.id;
   year.textContent=work.year;
  }
- stage.addEventListener('click',()=>selectPainting(current+1));
+ stage.querySelector('.painting-prev').addEventListener('click',()=>selectPainting(current-1));
+ stage.querySelector('.painting-next').addEventListener('click',()=>selectPainting(current+1));
  steps.forEach((button,i)=>button.addEventListener('click',()=>selectPainting(i)));
  section.querySelector('.art-feature').addEventListener('keydown',event=>{
   if(!['ArrowLeft','ArrowRight'].includes(event.key))return;

@@ -234,6 +234,7 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 
 /* A single work above its caption and the collection introduction. */
 #art-index {
+  overflow: clip;
   --wall: #1e1e1e; /* sRGB 30, 30, 30 from the reference */
   scroll-margin-top: calc(-1 * var(--header-height, 80px));
   padding: clamp(28px, 4.6svh, 76px) 14vw clamp(60px, 8svh, 110px) var(--pad);
@@ -242,6 +243,9 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   min-height: 100svh;
 }
 .art-presentation { max-width: 1680px; margin-inline: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .art-presentation { translate: 0 var(--entry-offset, 0px); }
+}
 .art-feature { margin: 0; }
 .painting-stage {
   width: 100%;
@@ -262,6 +266,18 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   opacity: 0;
   transition: opacity .45s ease;
 }
+.painting-stage button {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 2;
+  padding: 0;
+  touch-action: manipulation;
+}
+.painting-stage button:focus-visible { outline-offset: -4px; }
+.painting-prev { left: 0; cursor: w-resize; }
+.painting-next { right: 0; cursor: e-resize; }
 .painting:first-child { background: #b3b3b3; }
 .painting.is-current { opacity: 1; z-index: 1; }
 .art-feature figcaption, #art-caption, .art-steps {
