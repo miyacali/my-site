@@ -350,7 +350,7 @@ body:has(.art-gallery) .site-footer {
 .gallery-heading {
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 1vw var(--gutter);
+  padding: clamp(28px, 2.75vw, 80px) var(--gutter) 1vw;
   gap: 8px 24px;
 }
 .gallery-heading h1 { font: 400 clamp(56px, 6.4vw, 160px)/1 var(--serif); letter-spacing: -.04em; }
@@ -378,8 +378,8 @@ body:has(.art-gallery) .site-footer {
   overflow: clip;
   display: flex;
   flex-direction: column;
-  row-gap: clamp(64px, 7vw, 200px);
-  padding-block: var(--gap);
+  row-gap: clamp(152px, 17vw, 480px);
+  padding-block: clamp(84px, 9vw, 240px) var(--gap);
 }
 .art-row {
   touch-action: pan-y pinch-zoom;
@@ -411,7 +411,7 @@ body:has(.art-gallery) .site-footer {
 @media (max-width: 700px) {
   .art-row .work-card { max-width: 88vw; display: flex; align-items: center; }
   .art-row img { max-width: 88vw; object-fit: contain; }
-  .gallery-heading { flex-direction: column; align-items: flex-start; padding-block: 10px 0; gap: 0; }
+  .gallery-heading { flex-direction: column; align-items: flex-start; padding-block: 24px 0; gap: 0; }
   .gallery-actions { width: 100%; justify-content: space-between; gap: 8px; }
   .gallery-actions > * { font-size: .75rem; }
 }
