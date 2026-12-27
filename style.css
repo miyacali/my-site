@@ -110,13 +110,13 @@ body { font-family: var(--mono); }
 .hero { min-height: calc(100svh - var(--header-height, 80px)); }
 html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 .site-header { transition: background-color .32s, color .32s, border-color .32s; }
-.site-header.on-black { background: #000; color: var(--paper); border-color: #303030; }
 .about {
   position: relative;
   overflow: clip;
   display: grid;
   align-items: center;
-  min-height: calc(100svh - var(--header-height, 80px));
+  min-height: 100svh;
+  scroll-margin-top: calc(-1 * var(--header-height, 80px));
   padding: clamp(82px, 10svh, 110px) max(var(--pad), 7vw) clamp(38px, 5svh, 80px);
   background: #000;
   color: var(--paper);
@@ -344,9 +344,9 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 body:has(#art-index) .section-end .eyebrow { font-size: .75rem; }
 body:has(#art-index) .site-footer { font-size: .75rem; }
 
-/* The index takes the place of the horizontal navigation in the art section. */
+/* The index takes the place of the horizontal navigation on About and Artwork. */
 .site-header { transition: transform .28s ease, background-color .32s, color .32s, border-color .32s; }
-.in-art .site-header { transform: translateY(-100%); }
+.using-index .site-header { transform: translateY(-100%); }
 .floating-index {
   position: fixed; z-index: 25; right: var(--pad); top: clamp(28px, 4.6svh, 76px);
   color: var(--paper);
@@ -366,8 +366,11 @@ body:has(#art-index) .site-footer { font-size: .75rem; }
 @media (max-width: 800px) {
   #art-index { padding: 84px var(--pad) 56px; min-height: 0; }
   .floating-index { top: 0; left: 0; right: 0; background: #1e1e1e; padding: 12px var(--pad); }
+  .floating-index.over-about { background: #000; }
   .floating-index .index-toggle { margin-left: auto; }
-  .index-toggle { flex-direction: row-reverse; gap: 10px; padding-left: 15px; background: #1e1e1e; border-radius: 40px; }
+  .about .about-label { z-index: 26; pointer-events: none; }
+  .about .about-label::before { width: clamp(24px, 10vw, 48px); }
+  .index-toggle { flex-direction: row-reverse; gap: 10px; padding-left: 10px; }
   .index-logo { width: 46px; }
   .index-label { writing-mode: horizontal-tb; font-size: .875rem; }
   #section-menu { top: 100%; right: var(--pad); }

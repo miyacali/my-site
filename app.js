@@ -88,7 +88,8 @@ function updateHeader(){
  const about=document.querySelector('#about');
  const rect=about?.getBoundingClientRect();
  const edge=header.offsetHeight+1;
- const inArt=Boolean(rect && rect.bottom<=edge);
+ const useIndex=Boolean(rect && rect.top<=edge);
+ const onAbout=useIndex && rect.bottom>edge;
  // About ends exactly where the artwork begins. Ease the painting into place
  // at a slower scroll speed, then stop moving it when the section reaches the top.
  const artwork=main.querySelector('#art-index');
@@ -96,16 +97,21 @@ function updateHeader(){
   const offset=reducedMotion.matches?0:Math.min(160,Math.max(0,rect.bottom)*.2);
   artwork.style.setProperty('--entry-offset',(-offset).toFixed(2)+'px');
  }
- if(floatingIndex.hidden===inArt){
-  if(!inArt)setIndexOpen(false);
-  floatingIndex.hidden=!inArt;
-  header.inert=inArt;
-  document.body.classList.toggle('in-art',inArt);
+ if(floatingIndex.hidden===useIndex){
+  if(!useIndex)setIndexOpen(false);
+  floatingIndex.hidden=!useIndex;
+  header.inert=useIndex;
+  document.body.classList.toggle('using-index',useIndex);
  }
- const overAbout=rect && rect.top<=edge && rect.bottom>edge;
- header.classList.toggle('on-black',Boolean(overAbout));
- const midpoint=(innerHeight+edge)/2;
- const section=rect && rect.top<=midpoint && rect.bottom>midpoint?'about':activeSection;
+ if(useIndex){
+  const current=onAbout?'#about':'#artwork/index';
+  if(sectionMenu.querySelector('[aria-current]')?.hash!==current){
+   sectionMenu.querySelector('[aria-current]')?.removeAttribute('aria-current');
+   sectionMenu.querySelector(`[href="${current}"]`).setAttribute('aria-current','location');
+  }
+ }
+ floatingIndex.classList.toggle('over-about',onAbout);
+ const section=onAbout?'about':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
 function measureHeader(){
