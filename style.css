@@ -112,11 +112,12 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 .site-header { transition: background-color .32s, color .32s, border-color .32s; }
 .site-header.on-black { background: #000; color: var(--paper); border-color: #303030; }
 .about {
+  position: relative;
   overflow: clip;
   display: grid;
   align-items: center;
   min-height: calc(100svh - var(--header-height, 80px));
-  padding: clamp(44px, 6svh, 100px) max(var(--pad), 7vw);
+  padding: clamp(82px, 10svh, 110px) max(var(--pad), 7vw) clamp(38px, 5svh, 80px);
   background: #000;
   color: var(--paper);
 }
@@ -137,8 +138,15 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   letter-spacing: .09em;
 }
 .about .eyebrow::before { content: ""; width: 3rem; height: 2px; background: var(--red); }
+.about .about-label {
+  position: absolute;
+  top: clamp(20px, 3svh, 40px);
+  left: var(--pad);
+  font-size: clamp(1.125rem, 1.55vw, 1.625rem);
+  line-height: 1.25;
+}
 .about h2 {
-  margin: clamp(22px, 2.4vw, 40px) 0 clamp(28px, 3vw, 52px) -.035em;
+  margin: 0 0 clamp(28px, 3vw, 52px) -.035em;
   font-size: clamp(2.875rem, 6.55vw, 6.55rem);
   line-height: .98;
   letter-spacing: -.025em;
@@ -194,9 +202,9 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   .about-layout { column-gap: 6%; }
 }
 @media (max-width: 700px) {
-  .about { padding-block: 44px 56px; }
+  .about { padding-block: 72px 56px; }
   .about-layout { display: flex; flex-direction: column; gap: 28px; max-width: 480px; }
-  .about h2 { font-size: min(14vw, 4.75rem); margin-block: 18px 0; }
+  .about h2 { font-size: min(14vw, 4.75rem); margin-block: 0; }
   .about-frame { align-self: flex-end; width: 78%; aspect-ratio: 1 / 1.12; }
   .about-portrait { max-height: none; margin-top: -13%; }
   .about-bio { font-size: 1.375rem; }
@@ -208,13 +216,7 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
     transition: opacity .75s ease-out, transform .95s cubic-bezier(.2,.7,.2,1);
   }
   .will-reveal .about-layout > .is-visible { opacity: 1; transform: none; }
-  .will-reveal .about-frame { transition-delay: .1s; }
-  @media (min-width: 701px) {
-    .about-frame { translate: 0 calc(var(--parallax, 0) * min(10svh, 100px)); }
-  }
-  @media (max-width: 700px) {
-    .about-portrait { translate: 0 calc(var(--parallax, 0) * 8%); }
-  }
+  .will-reveal .about-layout > .about-frame { transform: none; transition: opacity .75s ease-out .1s; }
   .will-reveal .about-bio { transition-delay: .18s; }
 }
 

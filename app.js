@@ -8,8 +8,8 @@ function card(item,index,photo=false){return `<button class="work-card" data-ite
 function aboutSection(){
  return `<section class="about" id="about" aria-labelledby="about-title">
   <div class="about-layout">
+   <p class="eyebrow about-label">About me</p>
    <div class="about-greeting">
-    <p class="eyebrow">About me</p>
     <h2 id="about-title">Hi, I’m Sissi Zhang<span>.</span></h2>
    </div>
    <div class="about-frame">
@@ -68,12 +68,6 @@ function updateHeader(){
  const overAbout=rect && rect.top<=edge && rect.bottom>edge;
  header.classList.toggle('on-black',Boolean(overAbout));
  const midpoint=(innerHeight+edge)/2;
- if(rect && rect.bottom>0 && rect.top<innerHeight && !reducedMotion.matches){
-  // Center the portrait at rest and let it travel more slowly than the text.
-  const distance=midpoint-(rect.top+rect.height/2);
-  const offset=Math.max(-1,Math.min(1,distance/(innerHeight*.52)));
-  about.style.setProperty('--parallax',offset.toFixed(4));
- }
  const section=rect && rect.top<=midpoint && rect.bottom>midpoint?'about':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
