@@ -137,7 +137,7 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   font-size: .8125rem;
   letter-spacing: .09em;
 }
-.about .eyebrow::before { content: ""; width: 3rem; height: 2px; background: var(--red); }
+.about .about-label::before { content: ""; width: 3rem; height: 2px; background: var(--red); }
 .about .about-label {
   position: absolute;
   top: clamp(20px, 3svh, 40px);
@@ -172,15 +172,26 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
 }
 .about-bio p { line-height: inherit; }
 .about-bio p + p { margin-top: .95em; }
-.about-contacts { margin-top: clamp(28px, 2.6vw, 44px); }
-.about-contacts .eyebrow { font-family: var(--mono); }
+.about-contacts { margin-top: clamp(22px, 2vw, 32px); }
+.about-contacts .eyebrow {
+  font: 400 .75rem/1.4 var(--mono);
+  letter-spacing: .06em;
+  gap: .18em;
+  align-items: baseline;
+}
+.about-contacts .eyebrow::after {
+  content: "";
+  width: .34em;
+  height: .34em;
+  border-radius: 50%;
+  background: var(--red);
+}
 .about-contacts address {
   display: flex;
   flex-wrap: wrap;
-  column-gap: clamp(22px, 2.3vw, 38px);
-  margin-top: 6px;
+  column-gap: clamp(16px, 1.6vw, 26px);
   font-style: normal;
-  font-size: clamp(1.25rem, 1.55vw, 1.55rem);
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
 }
 .about-contacts a {
   display: inline-flex;
@@ -193,7 +204,7 @@ html:has(.about) { scroll-padding-top: var(--header-height, 80px); }
   transition: text-decoration-color .2s;
 }
 .about-contacts a:is(:hover, :focus-visible) { text-decoration-color: var(--red); }
-@media (min-width: 701px) and (max-width: 975px), (max-width: 455px) {
+@media (max-width: 360px) {
   .about-contacts address { display: grid; grid-template-columns: max-content max-content; }
   .about-contacts a:first-child { grid-column: 1 / -1; }
 }
