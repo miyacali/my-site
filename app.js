@@ -12,11 +12,13 @@ function aboutSection(){
     <p class="eyebrow">About me</p>
     <h2 id="about-title">Hi, I’m Sissi<span>.</span></h2>
    </div>
-   <img class="about-portrait" src="assets/sissi-zhang.webp"
+   <div class="about-frame">
+    <img class="about-portrait" src="assets/sissi-zhang.webp"
      srcset="assets/sissi-zhang-small.webp 624w, assets/sissi-zhang.webp 1248w"
-     sizes="(max-width: 700px) 90vw, (max-width: 1600px) 38vw, 608px"
+     sizes="(max-width: 700px) 72vw, (max-width: 1600px) 28vw, 440px"
      alt="Black-and-white portrait of Sissi Zhang resting her face in her hands"
      width="1248" height="1728" decoding="async">
+   </div>
    <div class="about-bio">
     <p>I’m a sophomore at Rice University, double majoring in Business and Visual Arts. I’m concentrating in Marketing and minoring in Entrepreneurship.</p>
     <p>What makes a brand recognizable before you see its name? What makes you linger on a website? I love exploring these questions through visual identity, user experience, and marketing strategy.</p>
@@ -33,11 +35,12 @@ function highlightSection(section){
  });
 }
 
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let revealObserver;
 function watchAbout(){
  revealObserver?.disconnect();
  const about=document.querySelector('#about');
- if(!about || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!about || !('IntersectionObserver' in window) || reducedMotion.matches)return;
  revealObserver=new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting)continue;
@@ -56,6 +59,12 @@ function updateHeader(){
  const overAbout=rect && rect.top<=edge && rect.bottom>edge;
  header.classList.toggle('on-black',Boolean(overAbout));
  const midpoint=(innerHeight+edge)/2;
+ if(rect && rect.bottom>0 && rect.top<innerHeight && !reducedMotion.matches){
+  // Center the portrait at rest and let it travel more slowly than the text.
+  const distance=midpoint-(rect.top+rect.height/2);
+  const offset=Math.max(-1,Math.min(1,distance/(innerHeight*.52)));
+  about.style.setProperty('--parallax',offset.toFixed(4));
+ }
  const section=rect && rect.top<=midpoint && rect.bottom>midpoint?'about':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
@@ -65,6 +74,10 @@ function measureHeader(){
 }
 measureHeader();
 if('ResizeObserver' in window)new ResizeObserver(measureHeader).observe(header);
+reducedMotion.addEventListener('change',()=>{
+ if(reducedMotion.matches)document.querySelector('#about')?.classList.remove('will-reveal');
+ updateHeader();
+});
 window.addEventListener('resize',measureHeader);
 window.addEventListener('scroll',updateHeader,{passive:true});
 
