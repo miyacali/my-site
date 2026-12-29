@@ -515,15 +515,13 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
   isolation: isolate;
 }
 .photo-stage img { width: 100%; height: 100%; }
-.photo-slide, .photo-zoom { position: absolute; inset: 0; }
+.photo-slide { position: absolute; inset: 0; }
 .photo-slide[aria-hidden="true"] { visibility: hidden; }
-.photo-zoom { width: 100%; padding: 0; cursor: zoom-in; }
-.photo-zoom:focus-visible { outline-offset: -4px; }
 .photo-prev, .photo-next {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: calc(24% + var(--outside));
+  width: calc(50% + var(--outside));
   --outside: clamp(60px, 8vw, 144px);
   padding: 0;
 }
@@ -600,7 +598,7 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
     align-content: start;
   }
   .photo-feature { width: 100%; }
-  .photo-prev, .photo-next { --outside: 44px; width: 30%; bottom: -52px; }
+  .photo-prev, .photo-next { --outside: 44px; width: 50%; bottom: -52px; }
   .photo-prev { left: 0; }
   .photo-next { right: 0; }
   .photo-prev::before, .photo-next::before { top: calc(100% - 24px); }
@@ -626,8 +624,10 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
   .photo-intro p { font-size: 1.08rem; }
   .photo-collections nav a { min-height: 36px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .photo-stage.entering .photo-slide[aria-hidden=false] { filter: url(#horizontal-haze); }
+/* The mask travels just far enough to clear both edges of the frame. */
+.photo-stage .photo-haze {
+  mask-size: 100% 228%;
+  mask-position: 0% var(--blur-position, 100%);
 }
 @media (prefers-reduced-motion: reduce) {
   .photo-haze { display: none; }
