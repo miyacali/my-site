@@ -365,8 +365,8 @@ function setupGallery(){
 const ripple=document.querySelector('#name-ripple');
 let nameSize,nameVisibility,stopHover;
 
-// Encode a smooth radial push in the red and green displacement channels.
-// The filter samples inward, so the visible strokes bend away from the pointer.
+// Rotate the texture near the pointer, fading to zero at the edge of the field.
+// Red and green encode the horizontal and vertical sampling offsets.
 function makePointerField(){
  const canvas=document.createElement('canvas');
  canvas.width=canvas.height=128;
@@ -374,9 +374,10 @@ function makePointerField(){
  const image=ctx.createImageData(128,128);
  for(let i=0;i<128*128;i++){
   const x=(i%128-63.5)/64, y=(Math.floor(i/128)-63.5)/64;
-  const falloff=430*Math.max(0,1-x*x-y*y)**3;
-  image.data[i*4]=128-x*falloff;
-  image.data[i*4+1]=128-y*falloff;
+  const angle=1.75*Math.max(0,1-x*x-y*y)**3;
+  const sin=Math.sin(angle), cos=Math.cos(angle)-1;
+  image.data[i*4]=128+204*(x*cos-y*sin);
+  image.data[i*4+1]=128+204*(x*sin+y*cos);
   image.data[i*4+3]=255;
  }
  ctx.putImageData(image,0,0);
@@ -399,7 +400,7 @@ function watchNameHover(name){
   if(settled)amount=target;
   field.setAttribute('x',x-em*.4);
   field.setAttribute('y',y-em*.4);
-  pressure.setAttribute('scale',em*.13*amount);
+  pressure.setAttribute('scale',em*.5*amount);
   frame=settled?0:requestAnimationFrame(update);
  }
  function start(){
@@ -452,9 +453,9 @@ function watchName(){
  const map=ripple.querySelector('[result="flow"]');
  const resize=()=>{
   const em=parseFloat(getComputedStyle(name).fontSize);
-  map.setAttribute('scale',em*.13);
-  ripple.querySelector('feTurbulence').setAttribute('baseFrequency',(.88/em)+' '+(1.36/em));
-  ripple.querySelector('.join').setAttribute('stdDeviation',Math.max(.84,em*.008));
+  map.setAttribute('scale',em*.39);
+  ripple.querySelector('feTurbulence').setAttribute('baseFrequency',(2.1/em)+' '+(3/em));
+  ripple.querySelector('feGaussianBlur').setAttribute('stdDeviation',Math.max(.85,em*.007));
  };
  resize();
  if('ResizeObserver' in window){
@@ -463,7 +464,6 @@ function watchName(){
  }
  if('IntersectionObserver' in window){
   nameVisibility=new IntersectionObserver(([entry])=>{
-   name.style.setProperty('--ink-state',entry.isIntersecting?'running':'paused');
    if(entry.isIntersecting)svg.unpauseAnimations();
    else svg.pauseAnimations();
   });
@@ -472,20 +472,7 @@ function watchName(){
 }
 reducedMotion.addEventListener('change',watchName);
 
-// The viewBox matches the two lines of Instrument Serif. Drops fall from
-// the first lowercase s into the h, and from the last i into the n.
-const nameDrops=`<svg class="name-drops" aria-hidden="true" viewBox="0 0 412 334" preserveAspectRatio="none">
- <g transform="translate(145 146) skewX(-6)">
-  <ellipse class="ink-neck" rx="5" ry="12"/>
-  <circle class="ink-drop" r="9"/>
- </g>
- <g transform="translate(258 146) skewX(6)" style="--ink-delay:-7s">
-  <ellipse class="ink-neck" rx="5" ry="12"/>
-  <circle class="ink-drop" r="9"/>
- </g>
- <g transform="translate(100 20)"><ellipse class="ink-dot" rx="8" ry="10"/></g>
-</svg>`;
-function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang${nameDrops}</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${artworkFeature()}${photographyFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
+function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${artworkFeature()}${photographyFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography</h1><div class="intro-bottom"><a class="back-to-featured" href="#photography">← Back to featured photos</a><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>photoCard(p,j)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">03 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function sketchbookPage(){return `<section class="page-intro sketchbook-intro"><p class="eyebrow">Interactive sketchbook / Thinking & design process</p><h1>Sissi’s Sketchbook</h1><div class="sketchbook-overview"><div class="sketchbook-description"><p>This interactive sketchbook explores my thinking and design process. By tracing connections between observations, memories, and references, it invites visitors to follow the branching paths of my thoughts.</p><p class="sketchbook-credit">Designed and coded entirely by me, Sissi Zhang, using HTML, CSS, and JavaScript.</p></div><div class="sketchbook-action"><a class="launch" href="projects/sketchbook/" target="_blank" rel="noopener">Explore the sketchbook</a><p>Drag the images to rearrange the page, and click to explore their connections. Best experienced on a desktop or laptop.</p></div></div></section><figure class="sketchbook-preview"><a href="projects/sketchbook/" target="_blank" rel="noopener" aria-label="Open Sissi’s interactive sketchbook"><img src="projects/sketchbook/assets/book-all.jpg" alt="An open sketchbook filled with drawings, notes, arrows, and collected references" width="1550" height="1079"></a><figcaption>The sketchbook behind the interactive project.</figcaption></figure><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}

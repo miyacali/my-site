@@ -62,43 +62,7 @@ body { font-family: var(--mono); }
 }
 .hero h1 { line-height: .86; width: fit-content; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1 { position: relative; filter: url(#name-ripple); cursor: default; }
-  .hero .name-drops {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-    pointer-events: none;
-  }
-  .ink-neck, .ink-drop, .ink-dot {
-    animation: ink-neck 14s ease-in-out var(--ink-delay, 0s) infinite;
-    animation-play-state: var(--ink-state, running);
-  }
-  .ink-drop { animation-name: ink-drop; }
-  .ink-dot { animation-name: ink-dot; animation-duration: 11s; }
-}
-.name-drops { display: none; }
-@keyframes ink-neck {
-  0%, 32%, 100% { transform: scale(0); }
-  15% { transform: translateY(5px) scale(1.25, .85); }
-  23% { transform: translateY(10px) scale(.88, 1.23); }
-  27% { transform: translateY(12px) scale(.37, 1.32); }
-}
-@keyframes ink-drop {
-  0% { transform: translateY(0) scale(0); }
-  15% { transform: translateY(11px) scale(1.04, 1.12); }
-  24% { transform: translateY(21px) scale(.96, 1.38); animation-timing-function: ease-in; }
-  32% { transform: translateY(36px) scale(.89, 1.22); animation-timing-function: linear; }
-  39% { transform: translateY(62px) scale(.97, 1.06); animation-timing-function: ease-out; }
-  43% { transform: translateY(71px) scale(1.15, .77); }
-  47%, 100% { transform: translateY(73px) scale(0); }
-}
-@keyframes ink-dot {
-  0%, 25%, 72%, 100% { transform: scale(.8); }
-  45% { transform: translateY(9px) scale(.92, 1.85); }
-  55% { transform: translateY(17px) scale(.68, 2.1); }
+  .hero h1 { filter: url(#name-ripple); cursor: default; }
 }
 .section-heading h2, .series-head h2, .ux-card-copy h2, .viewer-info h2,
 .lantern-copy h2 { letter-spacing: 0; line-height: 1.05; }
