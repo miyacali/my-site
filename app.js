@@ -23,15 +23,26 @@ function highlightSection(section){
 }
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let updatePhotoReveal;
+// Both collections reveal from the first visible edge until the section reaches the top.
+function updateReveal(stage,sectionTop){
+ const distance=window.innerHeight-(stage.getBoundingClientRect().top-sectionTop);
+ const mask=Math.max(0,Math.min(1,(sectionTop-1)/Math.max(1,distance-1)));
+ const position=mask*100+'%';
+ if(stage.style.getPropertyValue('--blur-position')===position)return;
+ stage.classList.toggle('is-clear',mask===0);
+ stage.style.setProperty('--blur-position',position);
+}
+
 function updateHeader(){
  const artwork=main.querySelector('#art-index');
  const edge=header.offsetHeight+1;
- const hideHeader=Boolean(artwork && artwork.getBoundingClientRect().top<=edge);
+ const artTop=artwork?.getBoundingClientRect().top;
+ const hideHeader=artTop<=edge;
  if(header.inert!==hideHeader)header.inert=hideHeader;
  const photo=main.querySelector('#photo-index');
  const photoTop=photo?.getBoundingClientRect().top;
- if(photo)updatePhotoReveal?.(photoTop);
+ if(artwork)updateReveal(artwork.querySelector('.painting-stage'),artTop);
+ if(photo)updateReveal(photo.querySelector('.photo-stage'),photoTop);
  const section=photoTop<=edge?'photography':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
@@ -58,9 +69,10 @@ function artworkFeature(){
   <div class="art-presentation">
    <figure class="art-feature" aria-label="Featured artworks" aria-roledescription="carousel">
     <div class="painting-stage">
-     ${works.map((work,i)=>`<img class="painting${i===0?' is-current':''}" src="${work.src}"
-       alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
-       aria-hidden="${i!==0}" loading="lazy" decoding="async">`).join('')}
+     ${works.map((work,i)=>`<div class="painting" aria-hidden="${i!==0}">
+       <img src="${work.src}" alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
+        loading="lazy" decoding="async">
+      </div>`).join('')}
      <button type="button" class="painting-prev" aria-label="Show previous painting" aria-describedby="art-caption"></button>
      <button type="button" class="painting-next" aria-label="Show next painting" aria-describedby="art-caption"></button>
     </div>
@@ -86,23 +98,11 @@ function artworkFeature(){
 }
 
 let featuredPosition=0;
-let paintingObserver;
 function setupArtwork(){
- paintingObserver?.disconnect();
  const section=main.querySelector('#art-index');
  if(!section)return;
  const stage=section.querySelector('.painting-stage');
- // Reset only after the whole painting has moved below the viewport.
- if('IntersectionObserver' in window){
-  paintingObserver=new IntersectionObserver(entries=>{
-   for(const entry of entries){
-    const below=!entry.isIntersecting && entry.boundingClientRect.top>=window.innerHeight;
-    entry.target.classList.toggle('awaiting-entry',below);
-   }
-  });
-  paintingObserver.observe(stage);
- }
- const paintings=[...stage.querySelectorAll('img')];
+ const paintings=[...stage.querySelectorAll('.painting')];
  const steps=[...section.querySelectorAll('.art-steps button')];
  const name=section.querySelector('.painting-name');
  const year=section.querySelector('.painting-year');
@@ -111,11 +111,11 @@ function setupArtwork(){
   current=(index+paintings.length)%paintings.length;
   featuredPosition=current;
   const work=data.artworks.find(item=>item.id===featuredArt[current][0]);
-  paintings.forEach((image,i)=>{
-   image.classList.toggle('is-current',i===current);
-   image.setAttribute('aria-hidden',i!==current);
+  paintings.forEach((painting,i)=>{
+   painting.setAttribute('aria-hidden',i!==current);
    steps[i].setAttribute('aria-pressed',i===current);
   });
+  setRevealImage(stage,paintings[current]);
   name.textContent=work.title;
   name.dataset.item=work.id;
   year.textContent=work.year;
@@ -171,12 +171,12 @@ function photographyFeature(){
 }
 
 // Move a mask over a horizontally blurred copy, leaving the source untouched.
-function photoHaze(frame){
+function setRevealImage(stage,frame){
+ stage.querySelector('.scroll-haze')?.remove();
  const haze=frame.firstElementChild.cloneNode(true);
- haze.classList.add('photo-haze');
+ haze.classList.add('scroll-haze');
  haze.setAttribute('aria-hidden','true');
  frame.append(haze);
- return haze;
 }
 
 let photoPosition=0;
@@ -186,17 +186,6 @@ function setupPhotography(){
  const slides=[...feature.querySelectorAll('.photo-slide')];
  const links=section.querySelectorAll('.photo-collections nav a');
  const stage=feature.querySelector('.photo-stage');
- let haze, lastMask;
- // From the first visible edge of the photo to the top of the Photography section.
- // This has no timer, so stopping or reversing the scroll also stops or reverses the reveal.
- updatePhotoReveal=top=>{
-  const distance=window.innerHeight-(stage.getBoundingClientRect().top-top);
-  const mask=Math.max(0,Math.min(1,(top-1)/Math.max(1,distance-1)));
-  if(mask===lastMask)return;
-  lastMask=mask;
-  stage.classList.toggle('is-clear',mask===0);
-  stage.style.setProperty('--blur-position',mask*100+'%');
- };
  function select(index){
   photoPosition=(index+slides.length)%slides.length;
   const photo=data.photos.find(p=>p.id===featuredPhotos[photoPosition][0]);
@@ -206,8 +195,7 @@ function setupPhotography(){
    else link.removeAttribute('aria-current');
   });
   feature.querySelector('#photo-caption').textContent=photo.title;
-  haze?.remove();
-  haze=photoHaze(slides[photoPosition]);
+  setRevealImage(stage,slides[photoPosition]);
  }
  select(photoPosition);
  feature.querySelector('.photo-prev').addEventListener('click',()=>select(photoPosition-1));
@@ -397,7 +385,6 @@ function route(){
  if(pageChanged){
   activeSection=photoFeature?'artwork':section;activePage=pageKey;
   main.innerHTML=gallery?galleryPage():pageKey==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
-  updatePhotoReveal=null;
   if(pageKey==='artwork'){setupArtwork();setupPhotography()}
   if(gallery)setupGallery();
   document.title=`Sissi Zhang — ${gallery?'Artwork gallery':section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
