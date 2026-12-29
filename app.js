@@ -240,7 +240,7 @@ function setupPhotography(){
  const links=section.querySelectorAll('.photo-collections nav a');
  const stage=feature.querySelector('.photo-stage');
  let haze, lastMask;
- // From the first visible edge of the photo to its centered position.
+ // From the first visible edge of the photo to the top of the Photography section.
  // This has no timer, so stopping or reversing the scroll also stops or reverses the reveal.
  updatePhotoReveal=top=>{
   const distance=window.innerHeight-(stage.getBoundingClientRect().top-top);
