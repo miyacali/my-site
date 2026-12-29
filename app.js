@@ -232,26 +232,6 @@ function photoHaze(frame){
  return haze;
 }
 
-// The separate gallery viewer has no scroll range of its own.
-function focusPhoto(frame){
- frame.querySelector('.photo-haze')?.remove();
- if(reducedMotion.matches || !frame.animate)return;
- const image=frame.querySelector('img');
- if(!image.complete){
-  image.onload=()=>{
-   if(image.isConnected && frame.getAttribute('aria-hidden')!=='true')focusPhoto(frame);
-  };
-  return;
- }
- const haze=photoHaze(frame);
- const reveal=haze.animate([
-  {maskPosition:'0% 100%',opacity:1},
-  {maskPosition:'0% 60%',opacity:.96,offset:.43},
-  {maskPosition:'0% 0%',opacity:0}
- ],{duration:1050,easing:'cubic-bezier(.3,0,.24,1)'});
- reveal.onfinish=reveal.oncancel=()=>haze.remove();
-}
-
 let photoPosition=0;
 function setupPhotography(){
  const section=main.querySelector('#photo-index');
@@ -267,9 +247,10 @@ function setupPhotography(){
   const mask=Math.max(0,Math.min(1,(top-1)/Math.max(1,distance-1)));
   if(mask===lastMask)return;
   lastMask=mask;
+  stage.classList.toggle('is-clear',mask===0);
   stage.style.setProperty('--blur-position',mask*100+'%');
  };
- function select(index,animate=true){
+ function select(index){
   photoPosition=(index+slides.length)%slides.length;
   const photo=data.photos.find(p=>p.id===featuredPhotos[photoPosition][0]);
   slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',i!==photoPosition));
@@ -280,13 +261,8 @@ function setupPhotography(){
   feature.querySelector('#photo-caption').textContent=photo.title;
   haze?.remove();
   haze=photoHaze(slides[photoPosition]);
-  // A manual change starts fully blurred and settles at the current scroll position.
-  if(animate && !reducedMotion.matches && haze.animate){
-   haze.animate([{maskPosition:'0% 100%'},{maskPosition:'0% var(--blur-position)'}],
-    {duration:2200,easing:'cubic-bezier(.35,0,.35,1)'});
-  }
  }
- select(photoPosition,false);
+ select(photoPosition);
  feature.querySelector('.photo-prev').addEventListener('click',()=>select(photoPosition-1));
  feature.querySelector('.photo-next').addEventListener('click',()=>select(photoPosition+1));
  feature.addEventListener('keydown',event=>{
@@ -510,7 +486,6 @@ function route(){
 function showItem(item){
  activeItems=item.kind==='artwork'?data.artworks:data.photos.filter(x=>x.series===item.series);
  activeIndex=activeItems.findIndex(x=>x.id===item.id);document.querySelector('#viewer-kind').textContent=item.kind==='artwork'?'01 / Artwork':'02 / Photography';document.querySelector('#viewer-count').textContent=num(activeIndex+1)+' / '+num(activeItems.length);document.querySelector('#viewer-title').textContent=item.title;document.querySelector('#viewer-details').innerHTML=[['Medium',item.medium||(item.kind==='photography'?'Photography':'')],['Dimensions',item.dimensions],['Year',item.year],['Series','']].filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');document.querySelector('#viewer-description').innerHTML=(item.kind==='photography'?[]:item.description.split(/\n\n/)).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#viewer-note').textContent=item.note||'';const media=document.querySelector('#viewer-media');media.querySelector('video')?.pause();media.innerHTML=item.type==='video'?`<video controls playsinline preload="metadata" poster="${item.thumb}" aria-label="${esc(item.title)}"><source src="${item.src}" type="video/mp4">Your browser does not support video playback.</video>`:item.kind==='photography'?photoImage(item):`<img src="${item.src}" alt="${esc(item.alt||item.title)}" width="${item.width}" height="${item.height}">`;document.querySelector('.viewer-info').scrollTop=0;if(!viewer.open)viewer.showModal();
- if(item.kind==='photography')focusPhoto(media);
 }
 function closeViewer(){viewer.querySelector('video')?.pause();viewer.close();history.replaceState(null,'',returnHash);lastFocus?.focus({preventScroll:true})}
 function navigateItem(delta){const item=activeItems[(activeIndex+delta+activeItems.length)%activeItems.length];history.replaceState(null,'',`#${activePage}/view/${item.id}`);showItem(item)}

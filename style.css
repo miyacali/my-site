@@ -519,33 +519,14 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
 .photo-slide[aria-hidden="true"] { visibility: hidden; }
 .photo-prev, .photo-next {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: calc(50% + var(--outside));
-  --outside: clamp(60px, 8vw, 144px);
+  inset-block: 0;
+  width: 50%;
   padding: 0;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
 }
-.photo-prev { left: calc(-1 * var(--outside)); cursor: w-resize; }
-.photo-next { right: calc(-1 * var(--outside)); cursor: e-resize; }
-.photo-prev::before, .photo-next::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: calc(var(--outside) / 2);
-  width: clamp(28px, 2.8vw, 54px);
-  height: 22px;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='22' viewBox='0 0 42 22'%3E%3Cpath d='M0 11h40M30 1l10 10-10 10' fill='none' stroke='%23f5f3ed' stroke-width='1.5'/%3E%3C/svg%3E");
-  transform: translate(-50%, -50%) rotate(180deg);
-  transition: translate .25s;
-}
-.photo-next::before {
-  left: calc(100% - var(--outside) / 2);
-  transform: translate(-50%, -50%);
-}
-@media (hover: hover) {
-  .photo-next:hover::before { translate: 5px 0; }
-  .photo-prev:hover::before { translate: -5px 0; }
-}
+.photo-prev { left: 0; }
+.photo-next { right: 0; }
 #photo-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .photo-collections nav {
   display: flex;
@@ -575,18 +556,18 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
 .work-image .photo-print, .viewer-media .photo-print { width: min(100%, 150cqh); }
 .work-image:has(.photo-print) { align-items: end; }
 .work-card:hover .work-image .photo-print img { transform: scale(1.22); }
-.viewer-media { position: relative; }
 .photo-haze {
   position: absolute;
   inset: 0;
-  margin: auto;
   pointer-events: none;
   filter: url(#horizontal-haze);
-  mask-image: linear-gradient(transparent 44%, #000 56%);
-  mask-size: 100% 275%;
-  mask-position: 0% 100%;
+  /* Match the center of the soft edge to the exact scroll percentage. */
+  --blur: var(--blur-position, 100%);
+  --edge: min(9%, var(--blur), calc(100% - var(--blur)));
+  --clear: calc(100% - var(--blur));
+  mask-image: linear-gradient(transparent calc(var(--clear) - var(--edge)), #000 calc(var(--clear) + var(--edge)));
 }
-.viewer-media > img.photo-haze { padding: inherit; }
+.photo-stage.is-clear .photo-haze { display: none; }
 @media (max-width: 800px), (max-aspect-ratio: 1/1) {
   #photo-index {
     --space: clamp(22px, 3.5svh, 40px);
@@ -598,10 +579,6 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
     align-content: start;
   }
   .photo-feature { width: 100%; }
-  .photo-prev, .photo-next { --outside: 44px; width: 50%; bottom: -52px; }
-  .photo-prev { left: 0; }
-  .photo-next { right: 0; }
-  .photo-prev::before, .photo-next::before { top: calc(100% - 24px); }
   #photo-caption {
     inset: 100% 0 auto;
     width: auto;
@@ -623,11 +600,6 @@ body:has([data-nav="photography"][aria-current]) .back-to-top svg { background: 
 @media (max-height: 650px) and (max-width: 650px) {
   .photo-intro p { font-size: 1.08rem; }
   .photo-collections nav a { min-height: 36px; }
-}
-/* The mask travels just far enough to clear both edges of the frame. */
-.photo-stage .photo-haze {
-  mask-size: 100% 228%;
-  mask-position: 0% var(--blur-position, 100%);
 }
 @media (prefers-reduced-motion: reduce) {
   .photo-haze { display: none; }
