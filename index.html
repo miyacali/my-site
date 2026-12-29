@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sissi Zhang — Selected Work</title><meta name="description" content="Artwork, photography, and interactive projects by Sissi Zhang, including Revolving Lantern and Sissi’s Sketchbook."><meta name="theme-color" content="#252525"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=graphite"><link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dm-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/graphite.png" as="image">
-<link rel="stylesheet" href="style.css?v=oil-paper-1"><script src="app.js?v=oil-paper-1" defer></script></head>
+<link rel="stylesheet" href="style.css?v=ink-flow-3"><script src="app.js?v=ink-flow-3" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="#artwork" aria-label="Sissi Zhang, home">Sissi Zhang</a><nav aria-label="Portfolio sections"><a href="about/" data-nav="about">About</a><a href="#artwork/index" data-nav="artwork">Artwork</a><a href="#photography" data-nav="photography">Photography</a><a href="#ux" data-nav="ux">UX Projects</a></nav></header>
 <a class="back-to-top" href="#artwork" aria-label="Back to top" title="Back to top">
@@ -13,32 +13,29 @@
 </a>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
  <defs>
-  <!-- A slowly drifting field bends the letters. Light follows their rounded edges. -->
+  <!-- A slowly drifting field bends the type and drops together. -->
   <filter id="name-ripple" x="-24%" y="-40%" width="148%" height="180%" color-interpolation-filters="sRGB">
    <feTurbulence type="fractalNoise" baseFrequency=".005 .008" numOctaves="1" seed="14"/>
    <feGaussianBlur stdDeviation="2" result="surface"/>
    <feOffset in="surface" dx="-27" dy="0" result="drift">
-    <animate attributeName="dx" values="-27;27;-27" dur="9s" repeatCount="indefinite"
+    <animate attributeName="dx" values="-27;27;-27" dur="28s" repeatCount="indefinite"
      calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>
-    <animate attributeName="dy" values="0;42;0;-42;0" dur="9s" repeatCount="indefinite"
+    <animate attributeName="dy" values="0;42;0;-42;0" dur="28s" repeatCount="indefinite"
      calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".33 .52 .64 1;.36 0 .67 .48;.33 .52 .64 1;.36 0 .67 .48"/>
    </feOffset>
-   <feDisplacementMap in="SourceAlpha" in2="drift" scale="52" xChannelSelector="R" yChannelSelector="G"/>
-   <feGaussianBlur class="meniscus" stdDeviation="2"/>
-   <feComponentTransfer result="silhouette">
-    <feFuncA type="linear" slope="3.4" intercept="-.78"/>
+   <feDisplacementMap in="SourceAlpha" in2="drift" scale="24" xChannelSelector="R" yChannelSelector="G" result="flow"/>
+   <!-- Mid-gray leaves the lettering still outside the pointer's radius. -->
+   <feFlood flood-color="#808080" result="neutral"/>
+   <feImage class="pointer-field" width="160" height="160" result="field"/>
+   <feMerge result="pressure"><feMergeNode in="neutral"/><feMergeNode in="field"/></feMerge>
+   <feDisplacementMap in="flow" in2="pressure" scale="0" xChannelSelector="R" yChannelSelector="G" result="silhouette"/>
+   <!-- Soften the joins, then restore a crisp, solid white edge. -->
+   <feGaussianBlur in="silhouette" class="join" stdDeviation="1.5"/>
+   <feComponentTransfer result="ink">
+    <feFuncA type="linear" slope="2.6" intercept="-.8"/>
    </feComponentTransfer>
-   <feGaussianBlur class="relief" stdDeviation="4" result="height"/>
-   <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.05" lighting-color="#f8f8f6" result="body">
-    <feDistantLight azimuth="230" elevation="55"/>
-   </feDiffuseLighting>
-   <feSpecularLighting in="height" surfaceScale="7" specularConstant="1.3" specularExponent="20" lighting-color="#ffffff" result="gloss">
-    <feDistantLight azimuth="45" elevation="38">
-     <animate attributeName="azimuth" values="30;155;30" dur="11s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>
-    </feDistantLight>
-   </feSpecularLighting>
-   <feComposite in="gloss" in2="body" operator="arithmetic" k2="1" k3="1" result="lit"/>
-   <feComposite in="lit" in2="silhouette" operator="in"/>
+   <feFlood flood-color="white"/>
+   <feComposite in2="ink" operator="in"/>
   </filter>
   <filter id="horizontal-haze" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
    <feGaussianBlur stdDeviation="32 2.5" edgeMode="duplicate"/>
