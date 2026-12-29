@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sissi Zhang — Selected Work</title><meta name="description" content="Artwork, photography, and interactive projects by Sissi Zhang, including Revolving Lantern and Sissi’s Sketchbook."><meta name="theme-color" content="#252525"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=graphite"><link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dm-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/graphite.png" as="image">
-<link rel="stylesheet" href="style.css?v=scroll-reveal-1"><script src="app.js?v=scroll-reveal-1" defer></script></head>
+<link rel="stylesheet" href="style.css?v=liquid-name-1"><script src="app.js?v=liquid-name-1" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="#artwork" aria-label="Sissi Zhang, home">Sissi Zhang</a><nav aria-label="Portfolio sections"><a href="about/" data-nav="about">About</a><a href="#artwork/index" data-nav="artwork">Artwork</a><a href="#photography" data-nav="photography">Photography</a><a href="#ux" data-nav="ux">UX Projects</a></nav></header>
 <a class="back-to-top" href="#artwork" aria-label="Back to top" title="Back to top">
@@ -13,6 +13,19 @@
 </a>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
  <defs>
+  <!-- Drift one continuous ripple field across the white lettering. -->
+  <filter id="name-ripple" x="-24%" y="-40%" width="148%" height="180%" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".0065 .012" numOctaves="1" seed="14"/>
+   <feGaussianBlur stdDeviation="1.8" result="surface"/>
+   <feOffset in="surface" dx="-21" dy="0" result="drift">
+    <animate attributeName="dx" values="-21;21;-21" dur="14s" repeatCount="indefinite"
+     calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>
+    <animate attributeName="dy" values="0;32;0;-32;0" dur="14s" repeatCount="indefinite"
+     calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".33 .52 .64 1;.36 0 .67 .48;.33 .52 .64 1;.36 0 .67 .48"/>
+   </feOffset>
+   <feDisplacementMap in="SourceGraphic" in2="drift" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+   <feGaussianBlur stdDeviation=".45"/>
+  </filter>
   <filter id="horizontal-haze" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
    <feGaussianBlur stdDeviation="32 2.5" edgeMode="duplicate"/>
   </filter>
