@@ -372,7 +372,14 @@ function watchName(){
  svg.pauseAnimations();
  if(!name || reducedMotion.matches)return;
  const map=ripple.querySelector('feDisplacementMap');
- const resize=()=>map.setAttribute('scale',(parseFloat(getComputedStyle(name).fontSize)*.048).toFixed(2));
+ const resize=()=>{
+  const em=parseFloat(getComputedStyle(name).fontSize);
+  map.setAttribute('scale',em*.29);
+  ripple.querySelector('feTurbulence').setAttribute('baseFrequency',(.88/em)+' '+(1.36/em));
+  ripple.querySelector('.meniscus').setAttribute('stdDeviation',em*.011);
+  ripple.querySelector('.relief').setAttribute('stdDeviation',em*.022);
+  ripple.querySelectorAll('[surfaceScale]').forEach(light=>light.setAttribute('surfaceScale',em*.038));
+ };
  resize();
  if('ResizeObserver' in window){
   nameSize=new ResizeObserver(resize);

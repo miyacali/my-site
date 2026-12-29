@@ -603,3 +603,25 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .scroll-haze { display: none; }
 }
+
+/* A continuous sheet of paper across the project index and case studies. */
+body:has(.ux-navigation) {
+  --muted: #474640;
+  --line: #25252052;
+  background: linear-gradient(#faf8f342, #faf8f35c), var(--paper) url("assets/folded-paper.png") center top / cover no-repeat;
+}
+body:has(.ux-navigation) .site-header {
+  background: #f7f5efbf;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ux-navigation { background: #f8f6ef38; }
+.ux-project-card {
+  background: #fffefa69;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: #37332b20;
+  box-shadow: 1px 5px 16px #39312712;
+}
+.ux-project-card:is(:hover, :focus-visible) { background-color: #fffefaaa; }
+.lantern-hero { background: #0d1718ec; }
