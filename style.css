@@ -416,7 +416,7 @@ body:has(.art-gallery) .site-footer {
   .gallery-actions > * { font-size: .75rem; }
 }
 #photo-index + .section-end, body:has(#art-index) .site-footer {
-  background: #b99977; color: #17120e; border-color: #70563f;
+  background: #606060; color: var(--paper); border-color: #888;
 }
 body:has(#art-index) .section-end .eyebrow { font-size: .75rem; }
 body:has(#art-index) .site-footer { font-size: .75rem; }
@@ -482,7 +482,7 @@ body:has(#art-index) .site-footer .top-link { display: none; }
   display: grid;
   align-items: center;
   padding: 5svh 14vw 5svh var(--pad);
-  background: linear-gradient(180deg, #1e1e1e, #352b23 25%, #5e4632 59%, #795c43 83%, #b99977);
+  background: linear-gradient(#1e1e1e, #323232 42%, #606060);
   color: var(--paper);
 }
 .photo-presentation {
@@ -566,7 +566,6 @@ body:has(#art-index) .site-footer .top-link { display: none; }
   right: calc(100% + 5px);
 }
 .photo-feature figcaption {
-  color: #17120e;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -579,12 +578,11 @@ body:has(#art-index) .site-footer .top-link { display: none; }
   #photo-index {
     min-height: calc(100svh - 112px);
     padding: 80px var(--pad) 72px;
-    background: linear-gradient(#1e1e1e, #392d24 30%, #73563e 67%, #b99977 93%);
   }
   .photo-presentation { grid-template-columns: 1fr; row-gap: 28px; }
   #photo-title { font-size: min(15.8vw, 7rem); }
   .photo-feature { grid-template-columns: 1fr; }
-  .photo-feature figcaption { color: var(--paper); grid-row: 2; padding: 4px 0 12px; }
+  .photo-feature figcaption { grid-row: 2; padding: 4px 0 12px; }
   .photo-strip { grid-template: auto / repeat(5, 1fr); gap: 2%; }
   .photo-strip button { aspect-ratio: 3 / 2; }
   .photo-strip button > :last-child { width: 100%; }
@@ -597,7 +595,7 @@ body:has(#art-index) .site-footer .top-link { display: none; }
     background: var(--paper);
   }
   .frame-no { display: none; }
-  .photo-presentation .more-works { color: #17120e; grid-area: auto; justify-self: start; margin: 8px 0 0; }
+  .photo-presentation .more-works { grid-area: auto; justify-self: start; margin: 8px 0 0; }
 }
 
 @media (min-width: 801px) and (max-height: 540px) {
