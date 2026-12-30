@@ -260,12 +260,18 @@ html:has(.hero) { scroll-padding-top: var(--header-height, 80px); }
 }
 
 
+/* One sheet beneath both collections, with a fine grain at every screen size. */
+body:has(#art-index) {
+  background:
+    url("assets/paper-fibers.svg") repeat,
+    #252525 url("assets/folded-paper.png") center bottom / 100% calc(100% - 100svh) no-repeat;
+  background-blend-mode: overlay, multiply;
+}
+
 /* A single work above its caption and the collection introduction. */
-:root { --wall: #1e1e1e; }
 #art-index {
   scroll-margin-top: calc(-1 * var(--header-height, 80px));
   padding: clamp(88px, 14svh, 220px) 14vw clamp(60px, 8svh, 110px) var(--pad);
-  background: var(--wall);
   color: var(--paper);
   min-height: 100svh;
 }
@@ -277,7 +283,6 @@ html:has(.hero) { scroll-padding-top: var(--header-height, 80px); }
   display: grid;
   padding: 0;
   isolation: isolate;
-  background: var(--wall);
   overflow: hidden;
   position: relative;
 }
@@ -287,7 +292,6 @@ html:has(.hero) { scroll-padding-top: var(--header-height, 80px); }
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: var(--wall);
 }
 .painting-stage button {
   position: absolute;
@@ -423,7 +427,7 @@ body:has(.art-gallery) .site-footer {
   .gallery-actions > * { font-size: .75rem; }
 }
 #photo-index + .section-end, body:has(#art-index) .site-footer {
-  background: var(--wall); color: var(--paper); border-color: #414141;
+  color: var(--paper); border-color: #414141;
 }
 body:has(#art-index) .section-end .eyebrow { font-size: .75rem; }
 body:has(#art-index) .site-footer { font-size: .75rem; }
@@ -494,7 +498,6 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
   align-content: center;
   gap: clamp(20px, 3svh, 44px) 4vw;
   color: var(--paper);
-  background: var(--wall);
 }
 .photo-intro { grid-area: 1 / 1; align-self: end; max-width: 28rem; }
 #photo-title {
