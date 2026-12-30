@@ -568,7 +568,7 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
 .painting-stage, .photo-feature { container-type: inline-size; }
 .painting-stage:has(.reveal-work) .painting[aria-hidden="false"],
 .photo-feature:has(.reveal-work) .photo-slide[aria-hidden="false"] {
-  filter: blur(clamp(1.4px, .36cqw, 3px));
+  filter: blur(clamp(2px, .51cqw, 4.25px));
 }
 @media (prefers-reduced-motion: no-preference) {
   .painting[aria-hidden="false"], .photo-slide[aria-hidden="false"] {
