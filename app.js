@@ -80,7 +80,7 @@ function artworkFeature(){
        <img src="${work.src}" alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
         loading="lazy" decoding="async">
       </div>`).join('')}
-     <button type="button" class="reveal-work" aria-label="Reveal painting">Reveal</button>
+     <button type="button" class="reveal-work" aria-label="Bring painting into focus"></button>
      <button type="button" class="painting-prev" aria-label="Show previous painting" aria-describedby="art-caption"></button>
      <button type="button" class="painting-next" aria-label="Show next painting" aria-describedby="art-caption"></button>
     </div>
@@ -166,7 +166,7 @@ function photographyFeature(){
    <div class="photo-stage">
     ${photos.map((photo,i)=>`<div class="photo-slide" aria-hidden="${i!==0}">${photoImage(photo,false,featuredPhotos[i][1])}</div>`).join('')}
    </div>
-   <button type="button" class="reveal-work" aria-label="Reveal photograph">Reveal</button>
+   <button type="button" class="reveal-work" aria-label="Bring photograph into focus"></button>
    <button type="button" class="photo-prev" aria-label="Previous photograph"></button>
    <button type="button" class="photo-next" aria-label="Next photograph"></button>
    <span id="photo-caption" aria-live="polite" aria-atomic="true"></span>

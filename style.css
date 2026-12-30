@@ -568,7 +568,7 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
 .painting-stage, .photo-feature { container-type: inline-size; }
 .painting-stage:has(.reveal-work) .painting[aria-hidden="false"],
 .photo-feature:has(.reveal-work) .photo-slide[aria-hidden="false"] {
-  filter: blur(clamp(9px, 2.5cqw, 26px));
+  filter: blur(clamp(1.4px, .36cqw, 3px));
 }
 @media (prefers-reduced-motion: no-preference) {
   .painting[aria-hidden="false"], .photo-slide[aria-hidden="false"] {
@@ -581,9 +581,6 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
   width: 100%;
   height: 100%;
   cursor: pointer;
-  color: white;
-  font: 400 clamp(12px, 1.1vw, 16px) var(--mono);
-  text-shadow: 0 1px 5px #000, 0 0 20px #0008;
   outline-offset: -4px;
 }
 .reveal-work ~ button { display: none; }
