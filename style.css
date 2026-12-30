@@ -262,10 +262,8 @@ html:has(.hero) { scroll-padding-top: var(--header-height, 80px); }
 
 /* One sheet beneath both collections, with a fine grain at every screen size. */
 body:has(#art-index) {
-  background:
-    url("assets/paper-fibers.svg") repeat,
-    #252525 url("assets/folded-paper.png") center bottom / 100% calc(100% - 100svh) no-repeat;
-  background-blend-mode: overlay, multiply;
+  background: #1e1e1e url("assets/paper-fibers.svg") repeat;
+  background-blend-mode: overlay;
 }
 
 /* A single work above its caption and the collection introduction. */
