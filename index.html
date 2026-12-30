@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sissi Zhang — Selected Work</title><meta name="description" content="Artwork, photography, and interactive projects by Sissi Zhang, including Revolving Lantern and Sissi’s Sketchbook."><meta name="theme-color" content="#252525"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=graphite"><link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dm-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/graphite.png" as="image">
-<link rel="stylesheet" href="style.css?v=white-ink-1"><script src="app.js?v=white-ink-1" defer></script></head>
+<link rel="stylesheet" href="style.css?v=ink-bleed-1"><script src="app.js?v=ink-bleed-1" defer></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="#artwork" aria-label="Sissi Zhang, home">Sissi Zhang</a><nav aria-label="Portfolio sections"><a href="about/" data-nav="about">About</a><a href="#artwork/index" data-nav="artwork">Artwork</a><a href="#photography" data-nav="photography">Photography</a><a href="#ux" data-nav="ux">UX Projects</a></nav></header>
 <a class="back-to-top" href="#artwork" aria-label="Back to top" title="Back to top">
@@ -13,17 +13,28 @@
 </a>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
  <defs>
-  <!-- Pool the strokes and their moving edges into one solid white silhouette. -->
+  <!-- Let white ink spread along stationary paper fibers at the edges of the type. -->
   <filter id="name-ripple" x="-10%" y="-12%" width="120%" height="135%" color-interpolation-filters="sRGB">
    <feFlood flood-color="#808080" result="neutral"/>
    <feImage class="pointer-field" width="160" height="160" result="field"/>
    <feMerge result="pressure"><feMergeNode in="neutral"/><feMergeNode in="field"/></feMerge>
-   <!-- Luminance controls the width of the neck behind each swell. -->
-   <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="strokes"/>
-   <feDisplacementMap in="strokes" in2="pressure" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-   <feGaussianBlur class="edge" stdDeviation="2.3"/>
+   <feDisplacementMap in="SourceAlpha" in2="pressure" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+   <feGaussianBlur class="edge" stdDeviation="1.9" result="stroke"/>
+   <feTurbulence type="fractalNoise" baseFrequency=".012 .019" numOctaves="2" seed="9"/>
+   <feOffset result="wash">
+    <animate attributeName="dx" values="-12;12;-12" dur="24s" repeatCount="indefinite"
+     calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>
+    <animate attributeName="dy" values="0;23;0;-23;0" dur="24s" repeatCount="indefinite"
+     calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".33 .52 .64 1;.36 0 .67 .48;.33 .52 .64 1;.36 0 .67 .48"/>
+   </feOffset>
+   <feComponentTransfer>
+    <feFuncA type="linear" slope="3" intercept="-1"/>
+   </feComponentTransfer>
+   <feComposite in2="stroke" operator="arithmetic" k2=".34" k3="1" k4="-.13" result="wet"/>
+   <feTurbulence type="fractalNoise" baseFrequency=".23 .16" numOctaves="3" seed="25"/>
+   <feComposite in2="wet" operator="arithmetic" k2=".38" k3="1" k4="-.19"/>
    <feComponentTransfer result="outline">
-    <feFuncA type="linear" slope="4.4" intercept="-1.7"/>
+    <feFuncA type="linear" slope="4.8" intercept="-1.9"/>
    </feComponentTransfer>
    <feFlood flood-color="#fff"/>
    <feComposite in2="outline" operator="in"/>
