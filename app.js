@@ -455,7 +455,9 @@ function watchName(){
   const em=parseFloat(getComputedStyle(name).fontSize);
   map.setAttribute('scale',em*.39);
   ripple.querySelector('feTurbulence').setAttribute('baseFrequency',(2.1/em)+' '+(3/em));
-  ripple.querySelector('feGaussianBlur').setAttribute('stdDeviation',Math.max(.85,em*.007));
+  ripple.querySelector('[result="swirl"]').setAttribute('stdDeviation',Math.max(.85,em*.007));
+  ripple.querySelector('.tension').setAttribute('stdDeviation',em*.032);
+  ripple.querySelector('.edge').setAttribute('stdDeviation',em*.011);
  };
  resize();
  if('ResizeObserver' in window){
