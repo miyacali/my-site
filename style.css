@@ -303,7 +303,7 @@ body:has(#art-index) {
 .painting-stage button:focus-visible { outline-offset: -4px; }
 .painting-prev { left: 0; cursor: w-resize; }
 .painting-next { right: 0; cursor: e-resize; }
-.painting:first-child img { background: #b3b3b3; }
+.painting-stage:has(.painting:first-child[aria-hidden="false"]) { background: #b3b3b3; }
 .art-feature figcaption, #art-caption, .art-steps {
   display: flex;
   align-items: center;
@@ -564,18 +564,29 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
 .work-image .photo-print, .viewer-media .photo-print { width: min(100%, 150cqh); }
 .work-image:has(.photo-print) { align-items: end; }
 .work-card:hover .work-image .photo-print img { transform: scale(1.22); }
-.scroll-haze {
+/* A still, soft focus until the visitor reveals the featured work. */
+.painting-stage, .photo-feature { container-type: inline-size; }
+.painting-stage:has(.reveal-work) .painting[aria-hidden="false"],
+.photo-feature:has(.reveal-work) .photo-slide[aria-hidden="false"] {
+  filter: blur(clamp(9px, 2.5cqw, 26px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .painting[aria-hidden="false"], .photo-slide[aria-hidden="false"] {
+    transition: filter .55s ease-out;
+  }
+}
+.painting-stage .reveal-work, .photo-feature .reveal-work {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  filter: url(#horizontal-haze);
-  /* Match the center of the soft edge to the exact scroll percentage. */
-  --blur: var(--blur-position, 100%);
-  --edge: min(9%, var(--blur), calc(100% - var(--blur)));
-  --clear: calc(100% - var(--blur));
-  mask-image: linear-gradient(transparent calc(var(--clear) - var(--edge)), #000 calc(var(--clear) + var(--edge)));
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  color: white;
+  font: 400 clamp(12px, 1.1vw, 16px) var(--mono);
+  text-shadow: 0 1px 5px #000, 0 0 20px #0008;
+  outline-offset: -4px;
 }
-.is-clear .scroll-haze { display: none; }
+.reveal-work ~ button { display: none; }
 @media (max-width: 1000px), (max-aspect-ratio: 1/1), (min-aspect-ratio: 21/10) {
   .photo-collections nav {
     display: grid;
@@ -600,9 +611,6 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
 @media (max-width: 560px) {
   .photo-collections nav { grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
   .photo-collections nav a { font-size: clamp(1.1rem, 5.15vw, 1.45rem); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scroll-haze { display: none; }
 }
 
 /* A continuous sheet of paper across the project index and case studies. */

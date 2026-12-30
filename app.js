@@ -23,14 +23,23 @@ function highlightSection(section){
 }
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-// Both collections reveal from the first visible edge until the section reaches the top.
-function updateReveal(stage,sectionTop){
- const distance=window.innerHeight-(stage.getBoundingClientRect().top-sectionTop);
- const mask=Math.max(0,Math.min(1,(sectionTop-1)/Math.max(1,distance-1)));
- const position=mask*100+'%';
- if(stage.style.getPropertyValue('--blur-position')===position)return;
- stage.classList.toggle('is-clear',mask===0);
- stage.style.setProperty('--blur-position',position);
+
+// Reveal each collection once. Returning from a gallery keeps its place and focus.
+const revealedFeatures=new Set();
+function setupReveal(section,container){
+ const key=section.id;
+ const button=container.querySelector('.reveal-work');
+ const next=container.querySelector('.painting-next, .photo-next');
+ function reveal(){
+  if(!button.isConnected)return;
+  const focused=button===document.activeElement;
+  revealedFeatures.add(key);
+  button.remove();
+  if(focused)next.focus({preventScroll:true});
+ }
+ if(revealedFeatures.has(key))button.remove();
+ else button.addEventListener('click',reveal);
+ return reveal;
 }
 
 function updateHeader(){
@@ -41,8 +50,6 @@ function updateHeader(){
  if(header.inert!==hideHeader)header.inert=hideHeader;
  const photo=main.querySelector('#photo-index');
  const photoTop=photo?.getBoundingClientRect().top;
- if(artwork)updateReveal(artwork.querySelector('.painting-stage'),artTop);
- if(photo)updateReveal(photo.querySelector('.photo-stage'),photoTop);
  const section=photoTop<=edge?'photography':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
@@ -73,6 +80,7 @@ function artworkFeature(){
        <img src="${work.src}" alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
         loading="lazy" decoding="async">
       </div>`).join('')}
+     <button type="button" class="reveal-work" aria-label="Reveal painting">Reveal</button>
      <button type="button" class="painting-prev" aria-label="Show previous painting" aria-describedby="art-caption"></button>
      <button type="button" class="painting-next" aria-label="Show next painting" aria-describedby="art-caption"></button>
     </div>
@@ -102,12 +110,14 @@ function setupArtwork(){
  const section=main.querySelector('#art-index');
  if(!section)return;
  const stage=section.querySelector('.painting-stage');
+ const reveal=setupReveal(section,stage);
  const paintings=[...stage.querySelectorAll('.painting')];
  const steps=[...section.querySelectorAll('.art-steps button')];
  const name=section.querySelector('.painting-name');
  const year=section.querySelector('.painting-year');
  let current=0;
- function selectPainting(index){
+ function selectPainting(index,initial=false){
+  if(!initial)reveal();
   current=(index+paintings.length)%paintings.length;
   featuredPosition=current;
   const work=data.artworks.find(item=>item.id===featuredArt[current][0]);
@@ -115,7 +125,6 @@ function setupArtwork(){
    painting.setAttribute('aria-hidden',i!==current);
    steps[i].setAttribute('aria-pressed',i===current);
   });
-  setRevealImage(stage,paintings[current]);
   name.textContent=work.title;
   name.dataset.item=work.id;
   year.textContent=work.year;
@@ -129,7 +138,7 @@ function setupArtwork(){
   selectPainting(current+(event.key==='ArrowLeft'?-1:1));
   if(steps.includes(event.target))steps[current].focus({preventScroll:true});
  });
- selectPainting(featuredPosition);
+ selectPainting(featuredPosition,true);
 }
 
 // Move from a close portrait through warm light and motion to a distant figure.
@@ -157,6 +166,7 @@ function photographyFeature(){
    <div class="photo-stage">
     ${photos.map((photo,i)=>`<div class="photo-slide" aria-hidden="${i!==0}">${photoImage(photo,false,featuredPhotos[i][1])}</div>`).join('')}
    </div>
+   <button type="button" class="reveal-work" aria-label="Reveal photograph">Reveal</button>
    <button type="button" class="photo-prev" aria-label="Previous photograph"></button>
    <button type="button" class="photo-next" aria-label="Next photograph"></button>
    <span id="photo-caption" aria-live="polite" aria-atomic="true"></span>
@@ -170,23 +180,15 @@ function photographyFeature(){
  </section>`;
 }
 
-// Move a mask over a horizontally blurred copy, leaving the source untouched.
-function setRevealImage(stage,frame){
- stage.querySelector('.scroll-haze')?.remove();
- const haze=frame.firstElementChild.cloneNode(true);
- haze.classList.add('scroll-haze');
- haze.setAttribute('aria-hidden','true');
- frame.append(haze);
-}
-
 let photoPosition=0;
 function setupPhotography(){
  const section=main.querySelector('#photo-index');
  const feature=section.querySelector('.photo-feature');
  const slides=[...feature.querySelectorAll('.photo-slide')];
  const links=section.querySelectorAll('.photo-collections nav a');
- const stage=feature.querySelector('.photo-stage');
- function select(index){
+ const reveal=setupReveal(section,feature);
+ function select(index,initial=false){
+  if(!initial)reveal();
   photoPosition=(index+slides.length)%slides.length;
   const photo=data.photos.find(p=>p.id===featuredPhotos[photoPosition][0]);
   slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',i!==photoPosition));
@@ -195,9 +197,8 @@ function setupPhotography(){
    else link.removeAttribute('aria-current');
   });
   feature.querySelector('#photo-caption').textContent=photo.title;
-  setRevealImage(stage,slides[photoPosition]);
  }
- select(photoPosition);
+ select(photoPosition,true);
  feature.querySelector('.photo-prev').addEventListener('click',()=>select(photoPosition-1));
  feature.querySelector('.photo-next').addEventListener('click',()=>select(photoPosition+1));
  feature.addEventListener('keydown',event=>{
