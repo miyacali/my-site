@@ -37,13 +37,13 @@ function showCollection(frame,animate=false){
 }
 function queueEntries(){
  clearTimeout(entryTimer);
- if(enteredCollections.size===2)return;
+ if(!main.querySelector('.awaiting-entry'))return;
  entryTimer=setTimeout(()=>{
   for(const frame of main.querySelectorAll('.awaiting-entry')){
    const {top,bottom,height}=frame.getBoundingClientRect();
    const visible=Math.min(bottom,innerHeight)-Math.max(top,0);
    if(visible<Math.min(height,innerHeight)*.55)continue;
-   const image=frame.querySelector('[aria-hidden="false"] img');
+   const image=frame.querySelector(':scope > img, [aria-hidden="false"] img');
    if(!image.complete){
     image.loading='eager';
     continue;
@@ -53,12 +53,12 @@ function queueEntries(){
  },180);
 }
 function setupEntries(){
- for(const frame of main.querySelectorAll('.painting-stage, .photo-feature')){
+ for(const frame of main.querySelectorAll('.vinyl-stage, .painting-stage, .photo-feature')){
   if(enteredCollections.has(frame.closest('section').id))continue;
   if(reducedMotion.matches){showCollection(frame);continue}
   frame.classList.add('awaiting-entry');
   frame.addEventListener('focusin',()=>showCollection(frame),{once:true});
-  const image=frame.querySelector('[aria-hidden="false"] img');
+  const image=frame.querySelector(':scope > img, [aria-hidden="false"] img');
   if(!image.complete){
    image.addEventListener('load',queueEntries,{once:true});
    image.addEventListener('error',queueEntries,{once:true});
@@ -73,15 +73,16 @@ reducedMotion.addEventListener('change',()=>{
 });
 
 function updateHeader(){
+ const first=main.querySelector('#vinyl-index');
  const artwork=main.querySelector('#art-index');
  const edge=header.offsetHeight+1;
  const artTop=artwork?.getBoundingClientRect().top;
  if(artwork)queueEntries();
- const hideHeader=artTop<=edge;
+ const hideHeader=first?.getBoundingClientRect().top<=edge;
  if(header.inert!==hideHeader)header.inert=hideHeader;
  const photo=main.querySelector('#photo-index');
  const photoTop=photo?.getBoundingClientRect().top;
- const section=photoTop<=edge?'photography':activeSection;
+ const section=photoTop<=edge?'photography':artTop<=edge?'artwork':first?'featured':activeSection;
  if(header.querySelector('[aria-current]')?.dataset.nav!==section)highlightSection(section);
 }
 function measureHeader(){
@@ -495,19 +496,23 @@ function watchName(){
 }
 reducedMotion.addEventListener('change',watchName);
 
-function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${artworkFeature()}${photographyFeature()}${vinylPreview()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
-function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography</h1><div class="intro-bottom"><a class="back-to-featured" href="#photography">← Back to featured photos</a><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>photoCard(p,j)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
-function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">03 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
+function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#featured"><span>01</span>Vinyl</a><a href="#artwork/index"><span>02</span>Artwork</a><a href="#photography"><span>03</span>Photography</a><a href="#ux"><span>04</span>UX Projects</a></div></div></section>${vinylPreview()}${artworkFeature()}${photographyFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
+function photoPage(){return `<section class="page-intro"><p class="eyebrow">03 / Photography</p><h1>Photography</h1><div class="intro-bottom"><a class="back-to-featured" href="#photography">← Back to featured photos</a><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>photoCard(p,j)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
+function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">04 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function sketchbookPage(){return `<section class="page-intro sketchbook-intro"><p class="eyebrow">Interactive sketchbook / Thinking & design process</p><h1>Sissi’s Sketchbook</h1><div class="sketchbook-overview"><div class="sketchbook-description"><p>This interactive sketchbook explores my thinking and design process. By tracing connections between observations, memories, and references, it invites visitors to follow the branching paths of my thoughts.</p><p class="sketchbook-credit">Designed and coded entirely by me, Sissi Zhang, using HTML, CSS, and JavaScript.</p></div><div class="sketchbook-action"><a class="launch" href="projects/sketchbook/" target="_blank" rel="noopener">Explore the sketchbook</a><p>Drag the images to rearrange the page, and click to explore their connections. Best experienced on a desktop or laptop.</p></div></div></section><figure class="sketchbook-preview"><a href="projects/sketchbook/" target="_blank" rel="noopener" aria-label="Open Sissi’s interactive sketchbook"><img src="projects/sketchbook/assets/book-all.jpg" alt="An open sketchbook filled with drawings, notes, arrows, and collected references" width="1550" height="1079"></a><figcaption>The sketchbook behind the interactive project.</figcaption></figure><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function vinylPreview(){
- return `<section class="vinyl-preview" aria-labelledby="vinyl-preview-title">
-  <a href="#ux/vinyl">
-   <img src="assets/vinyl/preview.webp" width="880" height="495" loading="lazy" alt="Vinyl packaging in silver and deep blue">
-   <div>
-    <p class="eyebrow">Featured project / Brand strategy</p>
+ return `<section class="vinyl-preview" id="vinyl-index" aria-labelledby="vinyl-preview-title">
+  <a class="art-presentation" href="#ux/vinyl">
+   <div class="vinyl-stage">
+    <img src="assets/vinyl/symbol.webp" srcset="assets/vinyl/preview.webp 880w, assets/vinyl/symbol.webp 1672w"
+     sizes="(max-width: 800px) 90vw, min(74vw, 1512px)" width="1672" height="941" loading="lazy" alt="Vinyl packaging in silver and deep blue">
+   </div>
+   <div class="art-intro">
     <h2 id="vinyl-preview-title">Vinyl</h2>
-    <p>What can a dragonfly tell us about the weight of a pocket knife?</p>
-    <span class="ux-card-link">View project ↗</span>
+    <div class="art-statement">
+     <p>What can a dragonfly tell us about the weight of a pocket knife?</p>
+     <span class="more-works">View project ↗</span>
+    </div>
    </div>
   </a>
  </section>`;
@@ -651,6 +656,7 @@ function uxPage(){return `<section class="page-intro ux-intro"><p class="eyebrow
 function route(){
  if(!data)return;
  let parts=location.hash.slice(1).split('/');
+ if(parts[0]==='featured')parts=['artwork','vinyl'];
  if(uxProjects.some(item=>item.id===parts[0])){parts=['ux',parts[0]];history.replaceState(null,'','#'+parts.join('/'))}
  // Keep older bookmarks to the inline biography working.
  if(parts[0]==='about'){location.replace('about/');return}
@@ -660,7 +666,7 @@ function route(){
  const project=section==='ux' ? uxProjects.find(item=>item.id===parts[1]) : null;
  const gallery=section==='artwork' && parts[1]==='gallery';
  const photoFeature=section==='photography' && (!parts[1]||['index','featured'].includes(parts[1]));
- // Artwork and featured Photography share a single scroll position and DOM.
+ // Featured work, Artwork and Photography share one scrolling page.
  const pageKey=photoFeature?'artwork':gallery?'artwork/gallery':section+(project?'/'+project.id:'');
  const pageChanged=pageKey!==activePage;
  if(pageChanged){
@@ -688,8 +694,8 @@ function route(){
  if(viewer.open){viewer.querySelector('video')?.pause();viewer.close()}
  if(gallery)return;
  if(pageKey==='artwork'){
-  document.title='Sissi Zhang — '+(photoFeature?'Photography':'Artwork');
-  const target=photoFeature?'#photo-index':parts[1]==='index'?'#art-index':null;
+  document.title='Sissi Zhang — '+(photoFeature?'Photography':parts[1]==='vinyl'?'Vinyl':'Artwork');
+  const target=photoFeature?'#photo-index':parts[1]==='vinyl'?'#vinyl-index':parts[1]==='index'?'#art-index':null;
   if(target)document.querySelector(target).scrollIntoView({behavior:pageChanged?'instant':'auto'});
   else if(!parts[1] && !viewer.open)window.scrollTo({top:0});
   updateHeader();
@@ -701,7 +707,7 @@ function route(){
 }
 function showItem(item){
  activeItems=item.kind==='artwork'?data.artworks:data.photos.filter(x=>x.series===item.series);
- activeIndex=activeItems.findIndex(x=>x.id===item.id);document.querySelector('#viewer-kind').textContent=item.kind==='artwork'?'01 / Artwork':'02 / Photography';document.querySelector('#viewer-count').textContent=num(activeIndex+1)+' / '+num(activeItems.length);document.querySelector('#viewer-title').textContent=item.title;document.querySelector('#viewer-details').innerHTML=[['Medium',item.medium||(item.kind==='photography'?'Photography':'')],['Dimensions',item.dimensions],['Year',item.year],['Series','']].filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');document.querySelector('#viewer-description').innerHTML=(item.kind==='photography'?[]:item.description.split(/\n\n/)).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#viewer-note').textContent=item.note||'';const media=document.querySelector('#viewer-media');media.querySelector('video')?.pause();media.innerHTML=item.type==='video'?`<video controls playsinline preload="metadata" poster="${item.thumb}" aria-label="${esc(item.title)}"><source src="${item.src}" type="video/mp4">Your browser does not support video playback.</video>`:item.kind==='photography'?photoImage(item):`<img src="${item.src}" alt="${esc(item.alt||item.title)}" width="${item.width}" height="${item.height}">`;document.querySelector('.viewer-info').scrollTop=0;if(!viewer.open)viewer.showModal();
+ activeIndex=activeItems.findIndex(x=>x.id===item.id);document.querySelector('#viewer-kind').textContent=item.kind==='artwork'?'02 / Artwork':'03 / Photography';document.querySelector('#viewer-count').textContent=num(activeIndex+1)+' / '+num(activeItems.length);document.querySelector('#viewer-title').textContent=item.title;document.querySelector('#viewer-details').innerHTML=[['Medium',item.medium||(item.kind==='photography'?'Photography':'')],['Dimensions',item.dimensions],['Year',item.year],['Series','']].filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');document.querySelector('#viewer-description').innerHTML=(item.kind==='photography'?[]:item.description.split(/\n\n/)).map(p=>`<p>${esc(p)}</p>`).join('');document.querySelector('#viewer-note').textContent=item.note||'';const media=document.querySelector('#viewer-media');media.querySelector('video')?.pause();media.innerHTML=item.type==='video'?`<video controls playsinline preload="metadata" poster="${item.thumb}" aria-label="${esc(item.title)}"><source src="${item.src}" type="video/mp4">Your browser does not support video playback.</video>`:item.kind==='photography'?photoImage(item):`<img src="${item.src}" alt="${esc(item.alt||item.title)}" width="${item.width}" height="${item.height}">`;document.querySelector('.viewer-info').scrollTop=0;if(!viewer.open)viewer.showModal();
 }
 function closeViewer(){viewer.querySelector('video')?.pause();viewer.close();history.replaceState(null,'',returnHash);lastFocus?.focus({preventScroll:true})}
 function navigateItem(delta){const item=activeItems[(activeIndex+delta+activeItems.length)%activeItems.length];history.replaceState(null,'',`#${activePage}/view/${item.id}`);showItem(item)}
@@ -715,7 +721,7 @@ main.addEventListener('click',e=>{
 document.querySelector('.close').addEventListener('click',closeViewer);viewer.addEventListener('cancel',e=>{e.preventDefault();closeViewer()});viewer.addEventListener('click',e=>{if(e.target===viewer)closeViewer()});document.querySelector('#previous').addEventListener('click',()=>navigateItem(-1));document.querySelector('#next').addEventListener('click',()=>navigateItem(1));document.addEventListener('keydown',e=>{if(!viewer.open||['VIDEO','INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();navigateItem(1)}if(e.key==='ArrowLeft'){e.preventDefault();navigateItem(-1)}});window.addEventListener('hashchange',route);document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link || link.hash!==location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
- if(['#artwork','#artwork/index','#photography','#photography/gallery','#main'].includes(link.hash)){
+ if(['#featured','#artwork','#artwork/index','#photography','#photography/gallery','#main'].includes(link.hash)){
   event.preventDefault();
   route();
  }
