@@ -521,16 +521,13 @@ function vinylPreview(){
 function vinylPage(){
  return `<article class="vinyl-case" aria-labelledby="vinyl-title">
   <header class="vinyl-hero">
-   <div class="vinyl-wrap vinyl-split">
+   <div class="vinyl-wrap">
     <div>
      <p class="eyebrow">Brand strategy &amp; art direction / 2026</p>
      <h1 id="vinyl-title">Vinyl</h1>
      <p class="vinyl-line">Built light. Made to go far.</p>
-     <p class="vinyl-text">How do you show what a pocket knife feels like before someone holds it? For Vinyl, an everyday carry brand concept, I started with the weight of a drop of water on a dragonfly’s wing.</p>
+     <p class="vinyl-text">Vinyl is a startup centered on everyday carry pocket knives. For this project, I created the campaign poster and wrote the campaign script, using a dragonfly’s wing to explore lightness and strength.</p>
     </div>
-    <a href="assets/vinyl/poster.webp" target="_blank" rel="noopener" aria-label="Open the Vinyl campaign poster at full size in a new tab">
-     <img src="assets/vinyl/poster.webp" alt="How little can strength weigh? A dragonfly wing and a brushed silver pocket knife share a vertical axis." width="1024" height="1536" fetchpriority="high">
-    </a>
    </div>
   </header>
   <section class="vinyl-wrap vinyl-split vinyl-research">
@@ -555,43 +552,10 @@ function vinylPage(){
   </section>
   <section class="vinyl-wrap vinyl-split vinyl-position">
    <div>
-    <p class="eyebrow">Brand positioning</p>
+    <p class="eyebrow">02 / Brand positioning</p>
     <h2>One silhouette, two finishes</h2>
    </div>
    <p class="vinyl-text">I pictured someone choosing a pocket knife as carefully as a watch or a camera. A collector might keep it for its shape. Someone carrying it every day might care more about the weight. I proposed one slim profile in graphite or brushed silver, with a distinctive pivot you could recognize even with the logo covered.</p>
-  </section>
-  <section class="vinyl-film">
-   <div class="vinyl-wrap vinyl-split">
-    <div>
-     <p class="eyebrow">02 / Film treatment · 60 seconds</p>
-     <h2>The Crossing</h2>
-     <p class="vinyl-text">The dragonfly carries the story for 54 seconds. Only in the last six do the veins of its wing become the lines of a metal handle.</p>
-     <div class="vinyl-wing"><img src="assets/vinyl/poster.webp" alt="Detail of the fine branching veins in the dragonfly’s wings" width="1024" height="1536" loading="lazy"></div>
-    </div>
-    <div class="vinyl-scenes">
-     <details name="crossing" open>
-      <summary><span>00–05 s</span> The drop</summary>
-      <p>A drop falls from a leaf onto a dragonfly’s wing. The water magnifies its veins. The wing bends, then lifts as hundreds of dragonflies rise into the morning mist.</p>
-     </details>
-     <details name="crossing">
-      <summary><span>05–15 s</span> Precision</summary>
-      <p>One dragonfly breaks away. In slow motion, each of its four wings makes a different adjustment as it turns to catch an insect. A single beat marks the catch.</p>
-     </details>
-     <details name="crossing">
-      <summary><span>15–33 s</span> Open water</summary>
-      <p>The camera skims the wing, then takes the dragonfly’s point of view. Tall grass gives way to trees. The leaves part and the ground disappears. For two seconds, we hear only wind.</p>
-     </details>
-     <details name="crossing">
-      <summary><span>33–54 s</span> The crossing</summary>
-      <p>A gust blows the dragonfly out of frame. It steadies itself and flies back into view. The swarm crosses the ocean overnight. At first light, the dragonfly lands on a leaf that barely moves.</p>
-     </details>
-     <details name="crossing">
-      <summary><span>54–60 s</span> The reveal</summary>
-      <p>Light runs along a wing vein. The membrane turns to brushed metal and the amber marking becomes the pivot. A mechanical click gives way to the final line.</p>
-      <p>Vinyl. Built light. Made to go far.</p>
-     </details>
-    </div>
-   </div>
   </section>
   <section class="vinyl-wrap vinyl-pack">
    <p class="eyebrow">03 / Packaging studies</p>
@@ -620,9 +584,28 @@ function vinylPage(){
     <figcaption>Proposed information layout · Illustrative specifications</figcaption>
    </figure>
   </section>
+  <section class="vinyl-film">
+   <div class="vinyl-wrap vinyl-split">
+    <div>
+     <p class="eyebrow">05 / Campaign film · 60 seconds</p>
+     <h2>The Crossing</h2>
+     <p class="vinyl-text">I wrote a 60-second campaign script following a dragonfly across the ocean. In the final moments, the veins of its wing become the lines of a pocket knife, connecting its delicate appearance with strength.</p>
+     <a class="vinyl-script-link" href="assets/vinyl/the-crossing-original-script.pdf" target="_blank" rel="noopener">Read the original script (PDF) ↗</a>
+    </div>
+    <div class="vinyl-wing"><img src="assets/vinyl/poster.webp" alt="Detail of the fine branching veins in the dragonfly’s wings" width="1024" height="1536" loading="lazy"></div>
+   </div>
+  </section>
+  <section class="vinyl-wrap vinyl-poster" aria-label="Campaign poster">
+   <figure>
+    <a href="assets/vinyl/poster.webp" target="_blank" rel="noopener" aria-label="Open the Vinyl campaign poster at full size in a new tab">
+     <img src="assets/vinyl/poster.webp" alt="How little can strength weigh? A dragonfly wing and a brushed silver pocket knife share a vertical axis." width="1024" height="1536" loading="lazy">
+    </a>
+    <figcaption>Campaign poster</figcaption>
+   </figure>
+  </section>
   <section class="vinyl-test">
    <div class="vinyl-wrap">
-    <p class="eyebrow">05 / What I’d test next</p>
+    <p class="eyebrow">06 / What I’d test next</p>
     <h2>What stays with you a day later?</h2>
     <p class="vinyl-text">I’d show the design without its logo, then ask people to describe it 24 hours later. If they remember the dragonfly but can’t picture the knife, I’d revisit the silhouette before expanding the campaign.</p>
    </div>
@@ -671,7 +654,7 @@ function route(){
  const pageChanged=pageKey!==activePage;
  if(pageChanged){
   activeSection=project?.id==='vinyl'?'vinyl':photoFeature?'artwork':section;activePage=pageKey;
-  main.innerHTML=gallery?galleryPage():pageKey==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+project.render():uxPage();
+  main.innerHTML=gallery?galleryPage():pageKey==='artwork'?artPage():section==='photography'?photoPage():project?(project.id==="vinyl"?"":uxNavigation(project))+project.render():uxPage();
   watchName();
   if(pageKey==='artwork'){setupArtwork();setupPhotography();setupEntries()}
   if(gallery)setupGallery();

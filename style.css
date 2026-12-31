@@ -703,6 +703,8 @@ body:has(.vinyl-case) .ux-navigation { background: #e4ebf2; }
 .vinyl-hero .vinyl-wrap {
   padding-block: clamp(38px, 5.5vh, 84px);
   min-height: calc(100svh - 146px);
+  display: flex;
+  align-items: center;
 }
 .vinyl-hero h1 {
   font-size: clamp(125px, 16.5vw, 275px);
@@ -711,10 +713,8 @@ body:has(.vinyl-case) .ux-navigation { background: #e4ebf2; }
   font-weight: 400;
   margin: clamp(20px, 2.5vw, 40px) 0 clamp(28px, 3vw, 52px) -.02em;
 }
-.vinyl-hero a {
-  display: block;
-  width: min(100%, 46svh, 620px);
-  justify-self: center;
+.vinyl-case .vinyl-poster figure { width: min(100%, 620px); margin-inline: auto; }
+.vinyl-poster a {
   box-shadow: 2px 6px 14px #12233321, 10px 24px 48px #102f4926;
 }
 .vinyl-case figure a { display: block; }
@@ -759,22 +759,24 @@ body:has(.vinyl-case) .ux-navigation { background: #e4ebf2; }
   background: var(--navy);
   color: var(--paper);
 }
-.vinyl-film .eyebrow, .vinyl-scenes summary span { color: #b9cbd6; }
+.vinyl-film .eyebrow { color: #b9cbd6; }
+.vinyl-script-link {
+  display: inline-block;
+  margin-top: 32px;
+  padding-block: 10px;
+  border-bottom: 1px solid currentColor;
+  font: 400 .9rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.vinyl-script-link:hover { color: #b9cbd6; }
 .vinyl-wing {
   aspect-ratio: .96;
-  width: min(100%, 390px);
+  width: min(100%, 500px);
   overflow: hidden;
-  margin-top: 36px;
+  justify-self: center;
 }
 .vinyl-wing img { width: 204%; max-width: none; margin-left: -104%; }
-.vinyl-scenes { border-bottom: 1px solid var(--rule); }
-.vinyl-scenes summary {
-  gap: clamp(14px, 2vw, 36px);
-  font: 400 clamp(26px, 2.4vw, 42px)/1.06 var(--serif);
-  padding-block: clamp(19px, 2.1vw, 36px);
-}
-.vinyl-scenes summary span { font: 400 clamp(11px, .96vw, 16px)/1 var(--mono); }
-.vinyl-scenes details p { color: #d8e3eb; margin-bottom: 1.35em; }
 .vinyl-pack .vinyl-text { max-width: 64ch; }
 .vinyl-pair {
   margin-top: clamp(32px, 4.5vw, 74px);
@@ -796,7 +798,6 @@ body:has(.vinyl-case) .ux-navigation { background: #e4ebf2; }
   .vinyl-split, .vinyl-pair { grid-template-columns: 1fr; gap: 32px; }
   .vinyl-hero .vinyl-wrap { padding-block: 42px 54px; min-height: 0; }
   .vinyl-hero h1 { font-size: clamp(100px, 26vw, 150px); margin-block: 12px 22px; }
-  .vinyl-hero a { width: min(100%, 420px); }
   .vinyl-wing { width: 100%; }
   .vinyl-case figcaption { font-size: 11px; margin-top: 9px; }
   .vinyl-test .vinyl-wrap { text-align: left; }
