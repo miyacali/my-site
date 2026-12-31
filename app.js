@@ -495,34 +495,181 @@ function watchName(){
 }
 reducedMotion.addEventListener('change',watchName);
 
-function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${artworkFeature()}${photographyFeature()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
+function artPage(){return `<section class="hero"><div class="hero-top"><p class="eyebrow">A portfolio of selected work</p><p class="eyebrow">Art, photography & interactive media</p></div><div class="hero-main"><h1>Sissi<br>Zhang</h1><div class="hero-links"><a href="#artwork/index"><span>01</span>Artwork</a><a href="#photography"><span>02</span>Photography</a><a href="#ux"><span>03</span>UX Projects</a></div></div></section>${artworkFeature()}${photographyFeature()}${vinylPreview()}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function photoPage(){return `<section class="page-intro"><p class="eyebrow">02 / Photography</p><h1>Photography</h1><div class="intro-bottom"><a class="back-to-featured" href="#photography">← Back to featured photos</a><p class="eyebrow">${data.photos.length} photographs / ${data.series.length} series</p></div></section><nav class="series-nav" aria-label="Photography themes">${data.series.map((s,i)=>`<a href="#photography/${s.id}">${num(i+1)} &nbsp; ${esc(s.title)}</a>`).join('')}</nav>${data.series.map((s,i)=>{const items=data.photos.filter(p=>p.series===s.id);return `<section class="photo-series" id="series-${s.id}"><div class="series-head"><div><p class="eyebrow">${num(i+1)} / ${esc(s.subtitle)}</p><h2>${esc(s.title)}</h2></div></div><div class="photo-grid">${items.map((p,j)=>photoCard(p,j)).join('')}</div><p class="series-foot">${num(items.length)} photographs</p></section>`}).join('')}<div class="section-end"><span class="eyebrow">Continue exploring</span><a href="#ux">UX Projects</a></div>`}
 function lanternPage(){return `<section class="lantern-hero"><p class="eyebrow">03 / Artist book & interactive website</p><div class="lantern-heading"><h1>Revolving<br>Lantern</h1><p>A class art project<br>by Sissi Zhang</p></div><div class="lantern-visual"><figure class="book-cover"><img src="assets/lantern-book-cover.jpg" alt="Revolving Lantern book cover by Sissi Zhang" width="866" height="1120"><figcaption><span>Revolving Lantern / Physical book</span><a href="assets/bookie-book.pdf" target="_blank" rel="noopener">View the book PDF ↗</a><small>Digital copy of the original physical book · 28 pages</small></figcaption></figure><div class="lantern-copy"><p class="eyebrow">From page to screen</p><h2>One project.<br>Two mediums.</h2><p>I first created <em>Revolving Lantern</em> as a physical book. I then began thinking about how to translate it into a website, making the difference between the two mediums a central focus of the project.</p><p>The book presents the work through printed pages and their sequence. The website reinterprets it through moving images, sound, and interaction, exploring how a change in medium can change the experience of the work.</p><figure class="lantern-site-preview"><a href="${lanternURL}" target="_blank" rel="noopener"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen with its title over a hospital room" width="1440" height="900" loading="lazy"></a><figcaption>Website / Opening view</figcaption></figure><a class="launch" href="${lanternURL}" target="_blank" rel="noopener">Enter the artwork <span aria-hidden="true">↗</span></a><p class="viewing-note">Opens the original project in a new tab.<br>View on a desktop or laptop with sound. Click “Proceed,” then hold Space for three seconds. Scroll to unveil the gallery.</p></div></div></section><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
 function sketchbookPage(){return `<section class="page-intro sketchbook-intro"><p class="eyebrow">Interactive sketchbook / Thinking & design process</p><h1>Sissi’s Sketchbook</h1><div class="sketchbook-overview"><div class="sketchbook-description"><p>This interactive sketchbook explores my thinking and design process. By tracing connections between observations, memories, and references, it invites visitors to follow the branching paths of my thoughts.</p><p class="sketchbook-credit">Designed and coded entirely by me, Sissi Zhang, using HTML, CSS, and JavaScript.</p></div><div class="sketchbook-action"><a class="launch" href="projects/sketchbook/" target="_blank" rel="noopener">Explore the sketchbook</a><p>Drag the images to rearrange the page, and click to explore their connections. Best experienced on a desktop or laptop.</p></div></div></section><figure class="sketchbook-preview"><a href="projects/sketchbook/" target="_blank" rel="noopener" aria-label="Open Sissi’s interactive sketchbook"><img src="projects/sketchbook/assets/book-all.jpg" alt="An open sketchbook filled with drawings, notes, arrows, and collected references" width="1550" height="1079"></a><figcaption>The sketchbook behind the interactive project.</figcaption></figure><div class="section-end"><span class="eyebrow">Explore the projects</span><a href="#ux">All UX projects</a></div>`}
-function uxNavigation(project=''){return `<nav class="ux-navigation" aria-label="UX project navigation"><a class="ux-back" href="#ux" ${!project?'aria-current="page"':''}>All UX projects</a><div class="ux-tabs"><a href="#ux/lantern" ${project==='lantern'?'aria-current="page"':''}>Revolving Lantern</a><a href="#ux/sketchbook" ${project==='sketchbook'?'aria-current="page"':''}>Sketchbook</a></div></nav>`}
-function uxPage(){return `<section class="page-intro ux-intro"><p class="eyebrow">Interactive experiences / Sissi Zhang</p><h1>UX Projects.</h1><p class="ux-summary">Two explorations of how we navigate stories and ideas. Through interactive websites, I translate the experience of a physical book and the branching paths of my thoughts into digital experiences.</p></section>${uxNavigation()}<section class="ux-project-grid" aria-label="UX projects"><a class="ux-project-card" href="#ux/lantern"><div class="ux-project-image"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen" width="1440" height="900"></div><div class="ux-card-copy"><p class="eyebrow">Artist book to interactive website</p><h2>Revolving Lantern</h2><p>An exploration of how changing the medium—from printed pages to movement, sound, and interaction—changes the experience of a story.</p><span class="ux-card-link">View project</span></div></a><a class="ux-project-card" href="#ux/sketchbook"><div class="ux-project-image"><img src="projects/sketchbook/assets/book-all.jpg" alt="Sissi’s sketchbook with drawings, notes, and collected references" width="1550" height="1079"></div><div class="ux-card-copy"><p class="eyebrow">Thinking & design process</p><h2>Sissi’s Sketchbook</h2><p>An interactive sketchbook tracing connections between observations, memories, and references, inviting visitors to follow the branching paths of my thoughts.</p><span class="ux-card-link">View project</span></div></a></section>`}
+function vinylPreview(){
+ return `<section class="vinyl-preview" aria-labelledby="vinyl-preview-title">
+  <a href="#ux/vinyl">
+   <img src="assets/vinyl/preview.webp" width="880" height="495" loading="lazy" alt="Vinyl packaging in silver and deep blue">
+   <div>
+    <p class="eyebrow">Featured project / Brand strategy</p>
+    <h2 id="vinyl-preview-title">Vinyl</h2>
+    <p>What can a dragonfly tell us about the weight of a pocket knife?</p>
+    <span class="ux-card-link">View project ↗</span>
+   </div>
+  </a>
+ </section>`;
+}
+
+function vinylPage(){
+ return `<article class="vinyl-case" aria-labelledby="vinyl-title">
+  <header class="vinyl-hero">
+   <div class="vinyl-wrap vinyl-split">
+    <div>
+     <p class="eyebrow">Brand strategy &amp; art direction / 2026</p>
+     <h1 id="vinyl-title">Vinyl</h1>
+     <p class="vinyl-line">Built light. Made to go far.</p>
+     <p class="vinyl-text">How do you show what a pocket knife feels like before someone holds it? For Vinyl, an everyday carry brand concept, I started with the weight of a drop of water on a dragonfly’s wing.</p>
+    </div>
+    <a href="assets/vinyl/poster.webp" target="_blank" rel="noopener" aria-label="Open the Vinyl campaign poster at full size in a new tab">
+     <img src="assets/vinyl/poster.webp" alt="How little can strength weigh? A dragonfly wing and a brushed silver pocket knife share a vertical axis." width="1024" height="1536" fetchpriority="high">
+    </a>
+   </div>
+  </header>
+  <section class="vinyl-wrap vinyl-split vinyl-research">
+   <div>
+    <p class="eyebrow">01 / Consumer research</p>
+    <h2>What a photograph can’t tell you</h2>
+    <p class="vinyl-text">I read 56 KnifeCenter reviews across 22 listings from seven brands. One reviewer struggled to judge size online. Another described how the same knife felt comfortable in one person’s hand and awkward in another’s.</p>
+    <p class="vinyl-text">In Daggerr’s 2026 survey, 41.9% chose design and feel together, just ahead of the 38.2% who chose appearance alone. I wanted the campaign to get people curious about the object and the product page to help them judge its fit.</p>
+    <details class="vinyl-note">
+     <summary>Research notes</summary>
+     <p>Of the 52 reviewers who selected positive attributes, 46 selected handle feel and 45 selected weight. Reviewers could choose several attributes. Their answers describe satisfaction after purchase.</p>
+     <p>Daggerr’s 589 respondents volunteered to take part. The findings describe that community. The survey did not report an age breakdown.</p>
+     <p>I also compared 1,851 folding knife listings in the September 2026 Amazon Knife Market Database. Only 303 listed blade length explicitly. That gap informed my recommendation to show the product at actual scale alongside familiar objects.</p>
+    </details>
+   </div>
+   <figure>
+    <a href="assets/vinyl/survey.webp" target="_blank" rel="noopener" aria-label="Open the full size consumer survey chart in a new tab">
+     <img src="assets/vinyl/survey.webp" loading="lazy" width="2048" height="1280" alt="Daggerr community surveys in 2022 and 2026. Design and feel rose from 11% to 41.9% of responses.">
+    </a>
+    <figcaption>Source · Daggerr Knife Enthusiast Consumer Survey, September 2026</figcaption>
+   </figure>
+  </section>
+  <section class="vinyl-wrap vinyl-split vinyl-position">
+   <div>
+    <p class="eyebrow">Brand positioning</p>
+    <h2>One silhouette, two finishes</h2>
+   </div>
+   <p class="vinyl-text">I pictured someone choosing a pocket knife as carefully as a watch or a camera. A collector might keep it for its shape. Someone carrying it every day might care more about the weight. I proposed one slim profile in graphite or brushed silver, with a distinctive pivot you could recognize even with the logo covered.</p>
+  </section>
+  <section class="vinyl-film">
+   <div class="vinyl-wrap vinyl-split">
+    <div>
+     <p class="eyebrow">02 / Film treatment · 60 seconds</p>
+     <h2>The Crossing</h2>
+     <p class="vinyl-text">The dragonfly carries the story for 54 seconds. Only in the last six do the veins of its wing become the lines of a metal handle.</p>
+     <div class="vinyl-wing"><img src="assets/vinyl/poster.webp" alt="Detail of the fine branching veins in the dragonfly’s wings" width="1024" height="1536" loading="lazy"></div>
+    </div>
+    <div class="vinyl-scenes">
+     <details name="crossing" open>
+      <summary><span>00–05 s</span> The drop</summary>
+      <p>A drop falls from a leaf onto a dragonfly’s wing. The water magnifies its veins. The wing bends, then lifts as hundreds of dragonflies rise into the morning mist.</p>
+     </details>
+     <details name="crossing">
+      <summary><span>05–15 s</span> Precision</summary>
+      <p>One dragonfly breaks away. In slow motion, each of its four wings makes a different adjustment as it turns to catch an insect. A single beat marks the catch.</p>
+     </details>
+     <details name="crossing">
+      <summary><span>15–33 s</span> Open water</summary>
+      <p>The camera skims the wing, then takes the dragonfly’s point of view. Tall grass gives way to trees. The leaves part and the ground disappears. For two seconds, we hear only wind.</p>
+     </details>
+     <details name="crossing">
+      <summary><span>33–54 s</span> The crossing</summary>
+      <p>A gust blows the dragonfly out of frame. It steadies itself and flies back into view. The swarm crosses the ocean overnight. At first light, the dragonfly lands on a leaf that barely moves.</p>
+     </details>
+     <details name="crossing">
+      <summary><span>54–60 s</span> The reveal</summary>
+      <p>Light runs along a wing vein. The membrane turns to brushed metal and the amber marking becomes the pivot. A mechanical click gives way to the final line.</p>
+      <p>Vinyl. Built light. Made to go far.</p>
+     </details>
+    </div>
+   </div>
+  </section>
+  <section class="vinyl-wrap vinyl-pack">
+   <p class="eyebrow">03 / Packaging studies</p>
+   <h2>Two ways to sign the box</h2>
+   <p class="vinyl-text">Both studies fade from silver to deep blue. In the first, the circular mark slips over the edge of the lid. In the second, the wordmark sits alone. I wanted to see how little branding the box could carry and still feel like Vinyl.</p>
+   <div class="vinyl-pair">
+    <figure>
+     <img src="assets/vinyl/symbol.webp" alt="Silver and midnight blue box with the circular symbol pressed into the upper edge and Vinyl near the base" width="1672" height="941" loading="lazy">
+     <figcaption>01 / Symbol and wordmark</figcaption>
+    </figure>
+    <figure>
+     <img src="assets/vinyl/wordmark.webp" alt="The same box with only the small Vinyl wordmark at its center" width="1671" height="941" loading="lazy">
+     <figcaption>02 / Centered wordmark</figcaption>
+    </figure>
+   </div>
+  </section>
+  <section class="vinyl-wrap vinyl-split vinyl-id">
+   <div>
+    <p class="eyebrow">04 / Ownership experience</p>
+    <h2>Knife ID</h2>
+    <p class="vinyl-text">I borrowed an idea from record sleeves. What if the insert was something a collector wanted to keep?</p>
+    <p class="vinyl-text">I proposed a printed model card paired with a digital handbook. Before purchase, a reader could compare size and materials and see which specifications had been tested. After purchase, the same record would lead to care, warranty and repair information.</p>
+   </div>
+   <figure>
+    <img src="assets/vinyl/id.webp" alt="Example of the material and performance fields on a Knife ID record" width="1372" height="430" loading="lazy">
+    <figcaption>Proposed information layout · Illustrative specifications</figcaption>
+   </figure>
+  </section>
+  <section class="vinyl-test">
+   <div class="vinyl-wrap">
+    <p class="eyebrow">05 / What I’d test next</p>
+    <h2>What stays with you a day later?</h2>
+    <p class="vinyl-text">I’d show the design without its logo, then ask people to describe it 24 hours later. If they remember the dragonfly but can’t picture the knife, I’d revisit the silhouette before expanding the campaign.</p>
+   </div>
+  </section>
+ </article>
+ <div class="section-end"><span class="eyebrow">Next project</span><a href="#ux/lantern">Revolving Lantern →</a></div>`;
+}
+
+const uxProjects=[
+ {id:'vinyl',label:'Vinyl',title:'Vinyl',render:vinylPage},
+ {id:'lantern',label:'Revolving Lantern',title:'Revolving Lantern',render:lanternPage},
+ {id:'sketchbook',label:'Sketchbook',title:'Sissi’s Sketchbook',render:sketchbookPage}
+];
+function uxNavigation(project){
+ return `<nav class="ux-navigation" aria-label="UX project navigation">
+  <a class="ux-back" href="#ux" ${!project?'aria-current="page"':''}>All UX projects</a>
+  <div class="ux-tabs">${uxProjects.map(item=>`<a href="#ux/${item.id}" ${project===item?'aria-current="page"':''}>${item.label}</a>`).join('')}</div>
+ </nav>`;
+}
+function uxPage(){return `<section class="page-intro ux-intro"><p class="eyebrow">Research, design &amp; interactive experiences</p><h1>UX Projects.</h1><p class="ux-summary">How does an object translate to a screen? These projects start with a pocket knife, an artist’s book and my own sketchbook.</p></section>${uxNavigation()}<section class="ux-project-grid" aria-label="UX projects">
+ <a class="ux-project-card vinyl-card" href="#ux/vinyl">
+  <div class="ux-project-image"><img src="assets/vinyl/preview.webp" alt="Vinyl packaging with a circular impression across the top edge" width="880" height="495"></div>
+  <div class="ux-card-copy">
+   <p class="eyebrow">Market research &amp; brand strategy</p>
+   <h2>Vinyl</h2>
+   <p>I turned research on pocket knife collectors and everyday users into a brand concept, two packaging studies and a 60-second film treatment.</p>
+   <span class="ux-card-link">View project</span>
+  </div>
+ </a>
+ <a class="ux-project-card" href="#ux/lantern"><div class="ux-project-image"><img src="assets/lantern-landing-page.jpg" alt="Revolving Lantern website opening screen" width="1440" height="900"></div><div class="ux-card-copy"><p class="eyebrow">Artist book to interactive website</p><h2>Revolving Lantern</h2><p>An exploration of how changing the medium—from printed pages to movement, sound, and interaction—changes the experience of a story.</p><span class="ux-card-link">View project</span></div></a><a class="ux-project-card" href="#ux/sketchbook"><div class="ux-project-image"><img src="projects/sketchbook/assets/book-all.jpg" alt="Sissi’s sketchbook with drawings, notes, and collected references" width="1550" height="1079"></div><div class="ux-card-copy"><p class="eyebrow">Thinking & design process</p><h2>Sissi’s Sketchbook</h2><p>An interactive sketchbook tracing connections between observations, memories, and references, inviting visitors to follow the branching paths of my thoughts.</p><span class="ux-card-link">View project</span></div></a></section>`}
 function route(){
  if(!data)return;
  let parts=location.hash.slice(1).split('/');
- if(['lantern','sketchbook'].includes(parts[0])){parts=['ux',parts[0]];history.replaceState(null,'','#'+parts.join('/'))}
+ if(uxProjects.some(item=>item.id===parts[0])){parts=['ux',parts[0]];history.replaceState(null,'','#'+parts.join('/'))}
  // Keep older bookmarks to the inline biography working.
  if(parts[0]==='about'){location.replace('about/');return}
  let section=parts[0]||'artwork';
  if(section==='main'){window.scrollTo({top:0});return}
  if(!['artwork','photography','ux'].includes(section))section='artwork';
- const project=section==='ux'&&['lantern','sketchbook'].includes(parts[1])?parts[1]:'';
+ const project=section==='ux' ? uxProjects.find(item=>item.id===parts[1]) : null;
  const gallery=section==='artwork' && parts[1]==='gallery';
  const photoFeature=section==='photography' && (!parts[1]||['index','featured'].includes(parts[1]));
  // Artwork and featured Photography share a single scroll position and DOM.
- const pageKey=photoFeature?'artwork':gallery?'artwork/gallery':section+(project?'/'+project:'');
+ const pageKey=photoFeature?'artwork':gallery?'artwork/gallery':section+(project?'/'+project.id:'');
  const pageChanged=pageKey!==activePage;
  if(pageChanged){
-  activeSection=photoFeature?'artwork':section;activePage=pageKey;
-  main.innerHTML=gallery?galleryPage():pageKey==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
+  activeSection=project?.id==='vinyl'?'vinyl':photoFeature?'artwork':section;activePage=pageKey;
+  main.innerHTML=gallery?galleryPage():pageKey==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+project.render():uxPage();
   watchName();
   if(pageKey==='artwork'){setupArtwork();setupPhotography();setupEntries()}
   if(gallery)setupGallery();
-  document.title=`Sissi Zhang — ${gallery?'Artwork gallery':section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
+  document.title=`Sissi Zhang — ${gallery?'Artwork gallery':section==='artwork'?'Artwork':section==='photography'?'Photography':project?.title||'UX Projects'}`;
   if(pageKey!=='artwork')window.scrollTo({top:0,behavior:'instant'});
   updateHeader();
  }
