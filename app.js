@@ -24,28 +24,31 @@ function highlightSection(section){
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
-// Reveal each collection once. Returning from a gallery keeps its place and focus.
-const revealedFeatures=new Set();
-function setupReveal(section,container){
- const key=section.id;
- const button=container.querySelector('.reveal-work');
- const next=container.querySelector('.painting-next, .photo-next');
- function reveal(){
-  if(!button.isConnected)return;
-  const focused=button===document.activeElement;
-  revealedFeatures.add(key);
-  button.remove();
-  if(focused)next.focus({preventScroll:true});
- }
- if(revealedFeatures.has(key))button.remove();
- else button.addEventListener('click',reveal);
- return reveal;
+// The mask opens at scroll speed while the image travels a shorter distance.
+function updateParallax(){
+ const viewport=window.innerHeight;
+ const frames=[...main.querySelectorAll('.painting-stage, .photo-feature')];
+ const bounds=frames.map(frame=>frame.getBoundingClientRect());
+ frames.forEach((frame,i)=>{
+  const {top,height}=bounds[i];
+  const distance=Math.min(height,viewport*.72);
+  const remaining=1-(viewport-top)/distance;
+  if(reducedMotion.matches || !distance || remaining<=0 || top>=viewport){
+   frame.classList.remove('is-entering');
+   frame.style.removeProperty('--covered');
+   return;
+  }
+  frame.style.setProperty('--covered',remaining*100+'%');
+  frame.classList.add('is-entering');
+ });
 }
+reducedMotion.addEventListener('change',updateParallax);
 
 function updateHeader(){
  const artwork=main.querySelector('#art-index');
  const edge=header.offsetHeight+1;
  const artTop=artwork?.getBoundingClientRect().top;
+ if(artwork)updateParallax();
  const hideHeader=artTop<=edge;
  if(header.inert!==hideHeader)header.inert=hideHeader;
  const photo=main.querySelector('#photo-index');
@@ -80,7 +83,6 @@ function artworkFeature(){
        <img src="${work.src}" alt="${esc(featuredArt[i][1])}" width="${work.width}" height="${work.height}"
         loading="lazy" decoding="async">
       </div>`).join('')}
-     <button type="button" class="reveal-work" aria-label="Bring painting into focus"></button>
      <button type="button" class="painting-prev" aria-label="Show previous painting" aria-describedby="art-caption"></button>
      <button type="button" class="painting-next" aria-label="Show next painting" aria-describedby="art-caption"></button>
     </div>
@@ -110,14 +112,12 @@ function setupArtwork(){
  const section=main.querySelector('#art-index');
  if(!section)return;
  const stage=section.querySelector('.painting-stage');
- const reveal=setupReveal(section,stage);
  const paintings=[...stage.querySelectorAll('.painting')];
  const steps=[...section.querySelectorAll('.art-steps button')];
  const name=section.querySelector('.painting-name');
  const year=section.querySelector('.painting-year');
  let current=0;
- function selectPainting(index,initial=false){
-  if(!initial)reveal();
+ function selectPainting(index){
   current=(index+paintings.length)%paintings.length;
   featuredPosition=current;
   const work=data.artworks.find(item=>item.id===featuredArt[current][0]);
@@ -138,16 +138,16 @@ function setupArtwork(){
   selectPainting(current+(event.key==='ArrowLeft'?-1:1));
   if(steps.includes(event.target))steps[current].focus({preventScroll:true});
  });
- selectPainting(featuredPosition,true);
+ selectPainting(featuredPosition);
 }
 
-// Move from a close portrait through warm light and motion to a distant figure.
+// Monochrome photographs first, followed by the color portraits.
 const featuredPhotos=[
  ['re-ii-img_3152','Two faces on either side of a fogged glass in black and white.'],
- ['presence-img_2874','A face lit by amber light beside a blur of red.'],
- ['post-img-2548','Bright red hair sweeping across a face in a room hung with posters.'],
  ['re-ii-img_3312','A rider on a swing caught by a flash at night.'],
- ['museum-img_7849','A lone visitor on a diagonal escalator against a blank museum wall.']
+ ['museum-img_7849','A lone visitor on a diagonal escalator against a blank museum wall.'],
+ ['presence-img_2874','A face lit by amber light beside a blur of red.'],
+ ['post-img-2548','Bright red hair sweeping across a face in a room hung with posters.']
 ];
 function photoImage(item,thumb=false,alt=item.alt){
  const image=`<img src="${thumb?item.thumb:item.src}" alt="${esc(alt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async" draggable="false">`;
@@ -166,7 +166,6 @@ function photographyFeature(){
    <div class="photo-stage">
     ${photos.map((photo,i)=>`<div class="photo-slide" aria-hidden="${i!==0}">${photoImage(photo,false,featuredPhotos[i][1])}</div>`).join('')}
    </div>
-   <button type="button" class="reveal-work" aria-label="Bring photograph into focus"></button>
    <button type="button" class="photo-prev" aria-label="Previous photograph"></button>
    <button type="button" class="photo-next" aria-label="Next photograph"></button>
    <span id="photo-caption" aria-live="polite" aria-atomic="true"></span>
@@ -186,9 +185,7 @@ function setupPhotography(){
  const feature=section.querySelector('.photo-feature');
  const slides=[...feature.querySelectorAll('.photo-slide')];
  const links=section.querySelectorAll('.photo-collections nav a');
- const reveal=setupReveal(section,feature);
- function select(index,initial=false){
-  if(!initial)reveal();
+ function select(index){
   photoPosition=(index+slides.length)%slides.length;
   const photo=data.photos.find(p=>p.id===featuredPhotos[photoPosition][0]);
   slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',i!==photoPosition));
@@ -198,7 +195,7 @@ function setupPhotography(){
   });
   feature.querySelector('#photo-caption').textContent=photo.title;
  }
- select(photoPosition,true);
+ select(photoPosition);
  feature.querySelector('.photo-prev').addEventListener('click',()=>select(photoPosition-1));
  feature.querySelector('.photo-next').addEventListener('click',()=>select(photoPosition+1));
  feature.addEventListener('keydown',event=>{
