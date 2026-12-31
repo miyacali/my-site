@@ -24,31 +24,59 @@ function highlightSection(section){
 
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
-// The mask opens at scroll speed while the image travels a shorter distance.
-function updateParallax(){
- const viewport=window.innerHeight;
- const frames=[...main.querySelectorAll('.painting-stage, .photo-feature')];
- const bounds=frames.map(frame=>frame.getBoundingClientRect());
- frames.forEach((frame,i)=>{
-  const {top,height}=bounds[i];
-  const distance=Math.min(height,viewport*.72);
-  const remaining=1-(viewport-top)/distance;
-  if(reducedMotion.matches || !distance || remaining<=0 || top>=viewport){
-   frame.classList.remove('is-entering');
-   frame.style.removeProperty('--covered');
-   return;
-  }
-  frame.style.setProperty('--covered',remaining*100+'%');
+// Wait for scrolling to settle, then let each collection enter once per visit.
+const enteredCollections=new Set();
+let entryTimer;
+function showCollection(frame,animate=false){
+ enteredCollections.add(frame.closest('section').id);
+ frame.classList.remove('awaiting-entry');
+ if(animate){
   frame.classList.add('is-entering');
- });
+  frame.addEventListener('animationend',()=>frame.classList.remove('is-entering'),{once:true});
+ }
 }
-reducedMotion.addEventListener('change',updateParallax);
+function queueEntries(){
+ clearTimeout(entryTimer);
+ if(enteredCollections.size===2)return;
+ entryTimer=setTimeout(()=>{
+  for(const frame of main.querySelectorAll('.awaiting-entry')){
+   const {top,bottom,height}=frame.getBoundingClientRect();
+   const visible=Math.min(bottom,innerHeight)-Math.max(top,0);
+   if(visible<Math.min(height,innerHeight)*.55)continue;
+   const image=frame.querySelector('[aria-hidden="false"] img');
+   if(!image.complete){
+    image.loading='eager';
+    continue;
+   }
+   showCollection(frame,true);
+  }
+ },180);
+}
+function setupEntries(){
+ for(const frame of main.querySelectorAll('.painting-stage, .photo-feature')){
+  if(enteredCollections.has(frame.closest('section').id))continue;
+  if(reducedMotion.matches){showCollection(frame);continue}
+  frame.classList.add('awaiting-entry');
+  frame.addEventListener('focusin',()=>showCollection(frame),{once:true});
+  const image=frame.querySelector('[aria-hidden="false"] img');
+  if(!image.complete){
+   image.addEventListener('load',queueEntries,{once:true});
+   image.addEventListener('error',queueEntries,{once:true});
+  }
+ }
+}
+reducedMotion.addEventListener('change',()=>{
+ if(reducedMotion.matches)main.querySelectorAll('.awaiting-entry, .is-entering').forEach(frame=>{
+  frame.classList.remove('is-entering');
+  showCollection(frame);
+ });
+});
 
 function updateHeader(){
  const artwork=main.querySelector('#art-index');
  const edge=header.offsetHeight+1;
  const artTop=artwork?.getBoundingClientRect().top;
- if(artwork)updateParallax();
+ if(artwork)queueEntries();
  const hideHeader=artTop<=edge;
  if(header.inert!==hideHeader)header.inert=hideHeader;
  const photo=main.querySelector('#photo-index');
@@ -492,7 +520,7 @@ function route(){
   activeSection=photoFeature?'artwork':section;activePage=pageKey;
   main.innerHTML=gallery?galleryPage():pageKey==='artwork'?artPage():section==='photography'?photoPage():project?uxNavigation(project)+(project==='lantern'?lanternPage():sketchbookPage()):uxPage();
   watchName();
-  if(pageKey==='artwork'){setupArtwork();setupPhotography()}
+  if(pageKey==='artwork'){setupArtwork();setupPhotography();setupEntries()}
   if(gallery)setupGallery();
   document.title=`Sissi Zhang — ${gallery?'Artwork gallery':section==='artwork'?'Artwork':section==='photography'?'Photography':project==='lantern'?'Revolving Lantern':project==='sketchbook'?'Sketchbook':'UX Projects'}`;
   if(pageKey!=='artwork')window.scrollTo({top:0,behavior:'instant'});

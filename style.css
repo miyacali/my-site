@@ -564,12 +564,23 @@ html:has(#photo-index)::-webkit-scrollbar { display: none; }
 .work-image .photo-print, .viewer-media .photo-print { width: min(100%, 150cqh); }
 .work-image:has(.photo-print) { align-items: end; }
 .work-card:hover .work-image .photo-print img { transform: scale(1.22); }
-/* Keep the left edge fixed and slide the work behind the opening frame. */
-.is-entering:not(:has(:focus-visible)) {
-  clip-path: inset(0 var(--covered) 0 0);
-}
-.is-entering:not(:has(:focus-visible)) :is(.painting, .photo-slide)[aria-hidden="false"] {
-  transform: translateX(calc(-.14 * var(--covered)));
+/* Keep the images eligible for lazy loading while waiting for a scroll pause. */
+@media (prefers-reduced-motion: no-preference) {
+  .awaiting-entry { opacity: 0; pointer-events: none; }
+  .is-entering {
+    animation: open-frame 1.1s cubic-bezier(.22,.65,.26,1) both;
+  }
+  .is-entering .painting, .is-entering .photo-stage {
+    animation: slide-work 1.1s cubic-bezier(.22,.65,.26,1) both;
+  }
+  @keyframes open-frame {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes slide-work {
+    from { transform: translateX(-14%); }
+    to { transform: translateX(0); }
+  }
 }
 @media (max-width: 1000px), (max-aspect-ratio: 1/1), (min-aspect-ratio: 21/10) {
   .photo-collections nav {
